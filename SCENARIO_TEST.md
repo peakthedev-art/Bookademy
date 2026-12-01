@@ -134,6 +134,29 @@ Menu « Ressources ».
 - [ ] **H4. Export sans les droits.** Connecté en **étudiant**, taper `http://localhost:3000/manager/history/export`.
   Attendu : « Seul un gestionnaire peut exporter l'historique. » Déconnecté : « Connectez-vous pour exporter l'historique. »
 
+## J. Mot de passe oublié (grande étape 2)
+
+Pré-requis : `.env` rempli avec ta clé Resend (voir README, « Envoi des e-mails »), et un compte qui porte l'adresse de ton compte Resend (en SQL pour l'instant : `docker exec -it bookademy-db mysql -uroot -p reservations_db -e "UPDATE users SET email = 'ton.adresse@exemple.fr' WHERE id = 1"`).
+
+- [ ] **J1. Adresse inconnue.** Page de connexion → « Mot de passe oublié ? » → `personne@bookademy.test`.
+  Attendu : « Si un compte existe pour cette adresse, un e-mail … vient d'être envoyé. Le lien est valable 5 minutes. » et aucun mail reçu.
+- [ ] **J2. Ton adresse.** Même chose avec ton adresse perso.
+  Attendu : exactement le même message, et un mail « Bookademy : réinitialisation de votre mot de passe » reçu.
+- [ ] **J3. Confirmation différente.** Ouvrir le lien, saisir deux mots de passe différents.
+  Attendu : « Les deux mots de passe saisis ne sont pas identiques. »
+- [ ] **J4. Trop court.** Saisir `court` deux fois (DevTools : retirer `minlength`).
+  Attendu : « Le mot de passe doit contenir au moins 8 caractères. »
+- [ ] **J5. Même mot de passe.** Saisir l'ancien mot de passe deux fois.
+  Attendu : « Le nouveau mot de passe doit être différent de l'ancien. »
+- [ ] **J6. Réussite.** Saisir un nouveau mot de passe valide deux fois.
+  Attendu : retour à la connexion avec « Mot de passe modifié. Connectez-vous avec le nouveau. » ; l'ancien mot de passe ne marche plus, le nouveau oui.
+- [ ] **J7. Lien réutilisé.** Rouvrir le même lien et valider un autre mot de passe.
+  Attendu : « Ce lien a déjà été utilisé. Demandez un nouveau lien si besoin. »
+- [ ] **J8. Lien expiré.** Redemander un lien, attendre 5 minutes, l'ouvrir et valider.
+  Attendu : « Ce lien a expiré (il est valable 5 minutes). Demandez un nouveau lien. »
+- [ ] **J9. Lien remplacé.** Demander deux liens d'affilée ; ouvrir le **premier**.
+  Attendu : « Ce lien de réinitialisation n'est pas valide. Demandez un nouveau lien. »
+
 ## I. Base de données arrêtée
 
 - [ ] **I1.** `docker compose stop db`, puis essayer de se connecter.

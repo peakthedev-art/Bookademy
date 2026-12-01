@@ -25,6 +25,13 @@ export const RULE_MESSAGES: Record<RuleErrorCode, string> = {
   LAB_MUST_BE_ROOM: "Seule une salle peut être une salle de TP, pas un matériel.",
   RESOURCE_HAS_ACTIVE_RESERVATIONS:
     "Cette ressource a des réservations actives : seul son nom peut être modifié (type, salle de TP et validation requise sont bloqués).",
+  RESET_TOKEN_INVALID: "Ce lien de réinitialisation n'est pas valide. Demandez un nouveau lien.",
+  RESET_TOKEN_EXPIRED: "Ce lien a expiré (il est valable 5 minutes). Demandez un nouveau lien.",
+  RESET_TOKEN_ALREADY_USED: "Ce lien a déjà été utilisé. Demandez un nouveau lien si besoin.",
+  PASSWORD_TOO_SHORT: "Le mot de passe doit contenir au moins 8 caractères.",
+  PASSWORD_TOO_LONG: "Le mot de passe est trop long (72 octets au maximum, les lettres accentuées comptent double).",
+  PASSWORD_CONFIRMATION_MISMATCH: "Les deux mots de passe saisis ne sont pas identiques.",
+  PASSWORD_UNCHANGED: "Le nouveau mot de passe doit être différent de l'ancien.",
 };
 
 export function accept(): RuleResult {

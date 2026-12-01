@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import type { RoleId } from "@/domain/types";
 import { getPool } from "@/server/db";
 import { toRoleId } from "./roles";
+import { generateToken, hashToken } from "./tokens";
 
 export const SESSION_COOKIE_NAME = "bookademy_session";
 export const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
@@ -29,11 +29,11 @@ type SessionUserRow = RowDataPacket & {
 };
 
 export function generateSessionToken(): string {
-  return randomBytes(32).toString("base64url");
+  return generateToken();
 }
 
 export function hashSessionToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+  return hashToken(token);
 }
 
 export async function createSession(userId: number, now: Date): Promise<NewSession> {

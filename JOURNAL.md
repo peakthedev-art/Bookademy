@@ -19,6 +19,8 @@
 
 - Étape 1.8 (bonus) : export CSV de l'historique pour le gestionnaire (bouton « Exporter en CSV » sur la page Historique, mêmes filtres que la page, 10 000 lignes au plus). 135 tests unitaires et 60 tests d'intégration passent ; téléchargement vérifié dans un navigateur et refus sans session (HTTP 401) vérifié avec curl.
 
+- Étape 2.1 : mot de passe oublié. Demande par e-mail (même message que l'adresse existe ou non), jeton aléatoire stocké haché (SHA-256), valable 5 minutes, utilisable une seule fois, une nouvelle demande remplace l'ancienne ; page de nouveau mot de passe ; envoi par nodemailer (SMTP Resend). 145 tests unitaires (+10) et 70 tests d'intégration (+10) passent. Parcours complet vérifié dans un navigateur, y compris la réception du mail et l'ouverture du lien, avec un serveur SMTP de test local (l'IA ne peut pas joindre Gmail).
+
 ### Ne fonctionne pas
 - Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
 - En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
@@ -64,6 +66,25 @@ Décisions de l'étape 1.4 :
 | D13 | Base de test recréée une fois par lancement des tests d'intégration (DROP + CREATE + migrations), chaque test crée ses propres données | Les triggers interdisent de vider `reservation_events` ; rapide |
 | D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
 | D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
+
+Décisions de la grande étape 2 :
+
+| # | Décision | Raison |
+|---|---|---|
+| D19 | Nouvelle dépendance `nodemailer` 10.6.2 (elle fournit ses propres types), identifiants uniquement dans `.env` | Le mail doit arriver dans une vraie boîte ; choix de l'utilisateur |
+| D24 | Envoi par le SMTP de **Resend** (compte personnel gratuit, expéditeur `onboarding@resend.dev`) ; configuration SMTP générique (`SMTP_PASSWORD`, `MAIL_FROM` séparé de l'identifiant) | Gmail : Google a refusé de créer le mot de passe d'application. Brevo : l'inscription demande une organisation. Resend : inscription personnelle, aucun changement de code. Limite acceptée : sans domaine, Resend n'envoie qu'à l'adresse du compte Resend |
+| D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
+| D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
+| D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |
+| D23 | Les sessions déjà ouvertes restent valides après une réinitialisation ou un changement de mot de passe | Choix de l'utilisateur (cas non prévu) |
+
+Choix techniques de l'étape 2.1 :
+- Migration `008_create_password_reset_tokens.sql` (table prévue au plan de l'étape 0).
+- Règles pures dans `src/domain/passwordReset.ts` (expiration, usage unique, longueur et confirmation du mot de passe), écrites après leurs tests unitaires.
+- Jeton : mêmes fonctions que la session (`src/server/auth/tokens.ts` : 32 octets aléatoires, SHA-256 en base). Le lien est `APP_BASE_URL/reset-password?token=…` ; la page ne transmet pas l'adresse aux autres sites (`referrer: no-referrer`).
+- Réinitialisation dans une transaction avec `SELECT … FOR UPDATE` sur le jeton : deux clics simultanés ne peuvent pas l'utiliser deux fois.
+- Le mail est envoyé après la réponse (`after()` de Next) : la page répond aussi vite que l'adresse existe ou non, et une panne SMTP ne bloque pas l'utilisateur (l'erreur est écrite dans le terminal du serveur).
+- Le service ne dépend pas de l'envoi : `createPasswordResetRequest` renvoie le mail à envoyer, ce qui permet de le tester sans envoyer de vrai mail.
 
 Décisions de l'étape 1.8 :
 
@@ -146,6 +167,8 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 2.1 | Le premier choix d'envoi (Gmail + mot de passe d'application) n'a pas fonctionné : Google a renvoyé une erreur à la création du mot de passe d'application. L'IA n'avait pas prévu de solution de repli | Configuration SMTP rendue générique (D24) |
+| 2.1 | Deuxième proposition (Brevo) inadaptée : l'inscription demande une organisation, ce que l'IA n'avait pas vérifié avant de la proposer | Passage à Resend (compte personnel), sans changement de code |
 | 1.7 | Sur la page Ressources, une cellule de tableau en `display: flex` décalait la bordure de la première ligne (vu sur capture d'écran) | Les étiquettes sont placées dans un `div` à l'intérieur de la cellule |
 | 1.6 | Après une désactivation, le bloc « Supprimer » disparaissait avec son message de confirmation : l'utilisateur ne voyait aucun retour (repéré par l'IA pendant son test navigateur) | Redirection vers la liste des ressources avec un message, comme pour la suppression |
 | 1.5 | Le premier correctif (script rendu non exécutable, mode 644) n'a pas suffi : l'image MySQL 9.7 affichait toujours « bad interpreter: Permission denied » sur le script monté depuis le Mac. L'IA avait affirmé la cause sans pouvoir la vérifier sur l'image réelle. | Suppression du script d'init Docker : `scripts/migrate.mts` crée maintenant les bases et `bookademy_app` (CREATE IF NOT EXISTS + ALTER USER + GRANT) avec les valeurs de `.env`. Testé sur une base vierge, puis avec un mot de passe désynchronisé (resynchronisé), puis connexion des 3 comptes dans un navigateur. |

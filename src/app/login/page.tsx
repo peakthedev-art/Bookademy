@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { LoginForm } from "@/components/LoginForm/LoginForm";
 import { getCurrentUser } from "@/server/auth/currentUser";
 import { getHomePath } from "@/server/auth/roles";
@@ -13,11 +15,17 @@ const SAMPLE_SLOTS = [
   { label: "Salle B202", time: "12:30–14:00", row: "10 / 13", column: 1 },
 ];
 
-export default async function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{ reset?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const user = await getCurrentUser();
   if (user) {
     redirect(getHomePath(user.roleId));
   }
+
+  const { reset } = await searchParams;
 
   return (
     <main className={styles.page}>
@@ -52,7 +60,15 @@ export default async function LoginPage() {
         <div className={styles.card}>
           <h1>Connexion</h1>
           <p className={styles.subtitle}>Utilisez votre adresse e-mail de l&apos;établissement.</p>
+          {reset === "done" && (
+            <div className={styles.flash}>
+              <FormMessage error={null} success="Mot de passe modifié. Connectez-vous avec le nouveau." />
+            </div>
+          )}
           <LoginForm />
+          <p className={styles.forgot}>
+            <Link href="/forgot-password">Mot de passe oublié ?</Link>
+          </p>
         </div>
       </section>
     </main>
