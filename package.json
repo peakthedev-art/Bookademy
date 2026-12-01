@@ -11,7 +11,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "node --env-file=.env scripts/migrate.mts",
+    "db:seed": "node --env-file=.env scripts/migrate.mts --seed",
+    "db:migrate:test": "node --env-file=.env scripts/migrate.mts --test"
   },
   "dependencies": {
     "bcrypt": "6.0.0",

@@ -12,7 +12,9 @@ Le projet est évalué sur la DÉMARCHE : étapes petites, testées, documentée
 ## Stack imposée (aucun ajout sans accord)
 - Next.js (App Router) + React + TypeScript strict. Un seul projet, pas d'API séparée : Server Actions + composants serveur.
 - MySQL via `mysql2`, sans ORM. Requêtes SQL paramétrées, migrations `.sql` numérotées. Connexion avec `timezone: 'Z'` ; serveur MySQL en `--default-time-zone=+00:00`.
-- Docker Compose : service `db` (MySQL).
+- Docker Compose : service `db` (MySQL 9.7.4 LTS, UTC).
+- Migrations : `scripts/migrate.mts` (Node natif, connexion root) + table `schema_migrations`. `npm run db:migrate`, `db:seed`, `db:migrate:test`. Ne jamais modifier une migration déjà appliquée : en ajouter une nouvelle.
+- L'application se connecte avec `bookademy_app` (SELECT/INSERT/UPDATE/DELETE seulement).
 - bcrypt pour les mots de passe. Vitest (unitaires + intégration). CSS Modules + CSS global, sans framework CSS.
 - Versions fixées dans `package.json` et listées dans le README (vérifiées avec `npm view`).
 - Toute nouvelle librairie : proposer, expliquer, attendre l'accord.
@@ -90,7 +92,7 @@ TypeScript strict, pas de `any`. Fonctions courtes, noms explicites. Aucun secre
 
 ## Étapes
 Chaque sous-étape = 1 commit, puis arrêt et attente du « OK ».
-- 0 Plan (fait). 1.1 Init (fait). 1.2 Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
+- 0 Plan (fait). 1.1 Init (fait). 1.2 (fait) Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
 - Grande étape 2 (après validation de la 1) : mot de passe oublié (jeton haché, usage unique, 5 min, même message), profil (ancien mot de passe requis), tests.
 - Étape finale : tous les tests, tableau règle → tests → résultat (« NON COUVERT » si aucun test), mise à jour du JOURNAL, matière brute pour le BILAN.md (rédigé par l'utilisateur).
 
