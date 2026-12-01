@@ -3,61 +3,34 @@ import { PageHeading } from "@/components/PageHeading/PageHeading";
 import { SlotTime } from "@/components/SlotTime/SlotTime";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { ACTION_LABELS } from "@/domain/labels";
-import { formatParisForDisplay, parisLocalToUtc } from "@/domain/parisTime";
+import { formatParisForDisplay } from "@/domain/parisTime";
 import { ROLE } from "@/domain/types";
 import { requireRole } from "@/server/auth/currentUser";
 import { HISTORY_LIMIT, listHistory, listUserOptions } from "@/server/manager/queries";
-import type { HistoryFilters } from "@/server/manager/queries";
+import { HISTORY_ACTIONS, parseHistoryFilters } from "@/server/manager/historyFilters";
+import type { HistorySearchParams } from "@/server/manager/historyFilters";
 import { listAllResources } from "@/server/manager/resources";
-import type { ReservationAction } from "@/server/reservations/history";
 import styles from "./history.module.css";
 
-type SearchParams = {
-  resourceId?: string;
-  userId?: string;
-  action?: string;
-  from?: string;
-  to?: string;
-};
-
 type HistoryPageProps = {
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<HistorySearchParams>;
 };
 
-const ACTIONS: ReservationAction[] = ["requested", "approved", "rejected", "cancelled"];
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-function parseId(value: string | undefined): number | null {
-  return value && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : null;
-}
-
-function parseAction(value: string | undefined): ReservationAction | null {
-  return ACTIONS.find((action) => action === value) ?? null;
-}
-
-function parseParisDayStart(value: string | undefined): Date | null {
-  if (!value) {
-    return null;
+function exportHref(params: HistorySearchParams): string {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (typeof value === "string" && value !== "") {
+      query.set(name, value);
+    }
   }
-  const result = parisLocalToUtc(value, "00:00");
-  return result.ok ? result.utc : null;
-}
-
-function parseFilters(params: SearchParams): HistoryFilters {
-  const toDayStart = parseParisDayStart(params.to);
-  return {
-    resourceId: parseId(params.resourceId),
-    userId: parseId(params.userId),
-    action: parseAction(params.action),
-    from: parseParisDayStart(params.from),
-    to: toDayStart ? new Date(toDayStart.getTime() + ONE_DAY_MS) : null,
-  };
+  const text = query.toString();
+  return text ? `/manager/history/export?${text}` : "/manager/history/export";
 }
 
 export default async function ManagerHistoryPage({ searchParams }: HistoryPageProps) {
   const user = await requireRole(ROLE.MANAGER);
   const params = await searchParams;
-  const filters = parseFilters(params);
+  const filters = parseHistoryFilters(params);
   const [entries, resources, users] = await Promise.all([listHistory(filters), listAllResources(), listUserOptions()]);
 
   return (
@@ -66,7 +39,12 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
       <main className={styles.main}>
         <PageHeading
           title="Historique"
-          description={`Chaque demande, validation, refus et annulation, du plus récent au plus ancien (${HISTORY_LIMIT} lignes au plus). Heures de Paris.`}
+          description={`Chaque demande, validation, refus et annulation, du plus récent au plus ancien (${HISTORY_LIMIT} lignes au plus à l'écran). Heures de Paris.`}
+          action={
+            <a href={exportHref(params)} className="btn btn-quiet" download>
+              Exporter en CSV (filtres appliqués)
+            </a>
+          }
         />
         <form method="get" className={styles.filters}>
           <label>
@@ -96,7 +74,7 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
             <span>Action</span>
             <select name="action" defaultValue={params.action ?? ""}>
               <option value="">Toutes</option>
-              {ACTIONS.map((action) => (
+              {HISTORY_ACTIONS.map((action) => (
                 <option key={action} value={action}>
                   {ACTION_LABELS[action]}
                 </option>
@@ -117,6 +95,7 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
             </button>
             <a href="/manager/history">Réinitialiser</a>
           </div>
+
         </form>
 
         {entries.length === 0 ? (

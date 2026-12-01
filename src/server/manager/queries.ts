@@ -99,7 +99,10 @@ export async function listPendingRequests(): Promise<PendingRequest[]> {
   }));
 }
 
-export async function listHistory(filters: HistoryFilters): Promise<HistoryEntry[]> {
+export async function listHistory(filters: HistoryFilters, limit: number = HISTORY_LIMIT): Promise<HistoryEntry[]> {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new Error(`Invalid history limit: ${limit}`);
+  }
   const conditions: string[] = [];
   const params: (number | string | Date)[] = [];
   if (filters.resourceId !== null) {
@@ -138,7 +141,7 @@ export async function listHistory(filters: HistoryFilters): Promise<HistoryEntry
        JOIN users AS owner ON owner.id = reservations.user_id
        ${where}
       ORDER BY reservation_events.created_at DESC, reservation_events.id DESC
-      LIMIT ${HISTORY_LIMIT}`,
+      LIMIT ${limit}`,
     params,
   );
   return rows.map((row) => ({

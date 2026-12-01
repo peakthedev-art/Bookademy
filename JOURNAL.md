@@ -17,13 +17,14 @@
 
 - Étape 1.7 : refonte visuelle complète (charte « emploi du temps » : en-tête bleu nuit, créneaux horaires surlignés en jaune, bloc date, indicateur de quota), page de connexion avec un emploi du temps illustré, page 403, page d'erreur quand la base est injoignable, bouton « Annuler » remplacé par une explication quand il reste moins de 24 h, scénario de test manuel `SCENARIO_TEST.md` (chaque message d'erreur). 129 tests unitaires et 55 tests d'intégration passent ; pages vérifiées par captures d'écran (bureau et mobile).
 
+- Étape 1.8 (bonus) : export CSV de l'historique pour le gestionnaire (bouton « Exporter en CSV » sur la page Historique, mêmes filtres que la page, 10 000 lignes au plus). 135 tests unitaires et 60 tests d'intégration passent ; téléchargement vérifié dans un navigateur et refus sans session (HTTP 401) vérifié avec curl.
+
 ### Ne fonctionne pas
 - Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
 - En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
 - Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
 
 ### Reste à faire
-- 1.8 Bonus export CSV
 - Grande étape 2 (mot de passe), étape finale
 
 ## Décisions
@@ -63,6 +64,19 @@ Décisions de l'étape 1.4 :
 | D13 | Base de test recréée une fois par lancement des tests d'intégration (DROP + CREATE + migrations), chaque test crée ses propres données | Les triggers interdisent de vider `reservation_events` ; rapide |
 | D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
 | D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
+
+Décisions de l'étape 1.8 :
+
+| # | Décision | Raison |
+|---|---|---|
+| D17 | Export par une Route Handler Next.js (`GET /manager/history/export`), dans le même projet | Un téléchargement de fichier se fait mal avec une Server Action ; ce n'est pas une API séparée |
+| D18 | CSV « compatible Excel FR » : séparateur `;`, UTF-8 avec BOM, fins de ligne CRLF | S'ouvre directement avec les accents dans Excel / Numbers en français |
+
+Choix techniques de l'étape 1.8 :
+- `src/domain/csv.ts` : échappement (guillemets, `;`, retours à la ligne) et protection contre l'injection de formules (une cellule qui commence par `=`, `+`, `-`, `@` est préfixée par `'`), avec tests unitaires.
+- `src/server/manager/historyFilters.ts` : lecture des filtres partagée entre la page et l'export (mêmes règles).
+- `src/server/manager/historyExport.ts` : `exportHistory(token, filtres, now)` testable sans Next ; la route ne fait que lire le cookie et renvoyer la réponse. Rôle gestionnaire revérifié en base : 401 sans session, 403 pour un autre rôle.
+- Nom du fichier : `historique-bookademy-AAAA-MM-JJ.csv` (date de Paris), en-tête `Cache-Control: no-store`.
 
 Choix techniques de l'étape 1.7 :
 - Charte : bleu nuit `#172338` (texte, en-tête), fond gris-bleu froid `#F2F4F7`, vert sarcelle `#0F6B63` pour les actions, jaune surligneur `#FFD54D` réservé aux créneaux horaires (l'élément marquant) et au focus clavier. Police système Avenir Next sur Mac (aucun téléchargement, aucune dépendance), chiffres tabulaires pour les heures.

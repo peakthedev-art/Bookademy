@@ -124,4 +124,6 @@ tests/integration/  tests Vitest contre la base MySQL de test (Docker)
 
 Scénario de test manuel (chaque message d'erreur) : `SCENARIO_TEST.md`.
 
+Export CSV (gestionnaire) : bouton « Exporter en CSV » sur la page Historique, ou `GET /manager/history/export` avec les mêmes paramètres que la page (`resourceId`, `userId`, `action`, `from`, `to`). Séparateur `;`, UTF-8 avec BOM (ouverture directe dans Excel en français).
+
 Documentation complémentaire : `CLAUDE.md` (contexte complet pour un agent) et `JOURNAL.md` (suivi, décisions, erreurs corrigées).

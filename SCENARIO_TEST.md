@@ -129,6 +129,11 @@ Menu « Ressources ».
 - [ ] **H1.** Menu « Historique » : toutes les actions des sections C à G apparaissent (demandes, validation, refus, annulations), y compris sur `Salle A101 bis` (désactivée).
 - [ ] **H2.** Filtrer Action = « Refus » : seule la ligne de F2 et celle de F3 apparaissent.
 
+- [ ] **H3. Export CSV.** Avec le filtre « Refus » actif, cliquer « Exporter en CSV (filtres appliqués) ».
+  Attendu : un fichier `historique-bookademy-AAAA-MM-JJ.csv` qui s'ouvre dans Excel/Numbers avec les accents corrects, une ligne d'en-tête et les mêmes lignes qu'à l'écran.
+- [ ] **H4. Export sans les droits.** Connecté en **étudiant**, taper `http://localhost:3000/manager/history/export`.
+  Attendu : « Seul un gestionnaire peut exporter l'historique. » Déconnecté : « Connectez-vous pour exporter l'historique. »
+
 ## I. Base de données arrêtée
 
 - [ ] **I1.** `docker compose stop db`, puis essayer de se connecter.
