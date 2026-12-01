@@ -31,8 +31,10 @@
 - En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
 - Tous les tests de l'IA ont tourné sur MySQL 8.0.46 (Docker Hub inaccessible depuis son environnement) ; l'utilisateur fait tourner l'application sur MySQL 9.7.4.
 
+- Étape finale : `typecheck` OK, 159 tests unitaires (13 fichiers) et 80 tests d'intégration (6 fichiers) passent, `build` OK. Tableau de couverture et matière brute du bilan : voir « Étape finale — vérification » en fin de journal.
+
 ### Reste à faire
-- Étape finale (vérification complète, tableau de couverture, matière brute du bilan)
+- Rien d'obligatoire dans le périmètre du sujet. Les améliorations possibles et les points non couverts par un test automatique sont listés dans « Étape finale — vérification ».
 
 ## Décisions
 
@@ -196,3 +198,120 @@ Choix techniques de l'étape 1.1 :
 | 1.2 | Le compte rendu donnait des commandes de vérification mais oubliait les commandes pour faire tourner l'app (ex. démarrage de Docker), l'utilisateur a dû deviner | Chaque fin d'étape contient désormais une section « Commandes à taper » complète, dans l'ordre |
 | 1.2 | Première version du script de migration : connexion refusée par mysql2 (« caching_sha2_password … RSA public key … disabled by default ») | Ajout de `allowPublicKeyRetrieval` limité à l'hôte local |
 | 1.1 | Première config Vitest nommée `vitest.config.ts` : Vite affichait un avertissement (syntaxe ESM chargée en CommonJS) | Renommée en `vitest.config.mts` |
+
+## Étape finale — vérification
+
+### Commandes lancées et résultats (environnement de l'IA, MySQL 8.0.46)
+
+| Commande | Résultat |
+|---|---|
+| `npm run typecheck` | aucune erreur (code de sortie 0) |
+| `npm test` | 13 fichiers, **159 tests passés**, 0 échec |
+| `npm run test:integration` | 6 fichiers, **80 tests passés**, 0 échec |
+| `npm run build` | « Compiled successfully », toutes les pages générées |
+
+Aucun test n'a été modifié, sauté ou supprimé pour passer.
+
+### Tableau « règle / cas limite → test(s) → résultat »
+
+U = test unitaire (`tests/unit/`), I = test d'intégration (`tests/integration/`). Les noms de tests sont abrégés ; le nom complet commence par le code de la règle (R1, C3…).
+
+| Règle / cas limite | Test(s) qui le couvrent | Résultat |
+|---|---|---|
+| R1 — fin 10h00 / début 10h00 ne se chevauchent pas | U `overlap` « a slot ending at 10:00 and a slot starting at 10:00 do not overlap », « accepts a slot starting exactly when another reservation ends » ; I `reservations` « R1: a reservation starting at 10:00 right after one ending at 10:00… is accepted » | OK |
+| R1 — chevauchement d'une minute, inclusion, créneaux identiques | U `overlap` (3 tests) | OK |
+| R1 — seules en_attente et validée bloquent | U `overlap` « pending and approved… block », « rejected and cancelled… do not block », 2 tests `checkResourceAvailable` ; I `manager` « a rejected request frees the slot », I `reservations` « a cancelled reservation frees the slot » | OK |
+| R2 — validation requise → pending, sinon approved | U `reservationStatus` (2 tests) ; I `reservations` « R2: … pending reservation, otherwise approved » | OK |
+| R3 — quota étudiant 2 / enseignant 5 / gestionnaire 0 | U `quota` `getQuota` (3 tests) | OK |
+| R3 — définition d'« active » (statut + fin dans le futur, fin = maintenant) | U `quota` `isActive` (6 tests) | OK |
+| R3 — quota atteint / juste en dessous | U `quota` (4 tests : 1/2 et 2/2 étudiant, 4/5 et 5/5 enseignant) | OK |
+| R3 — terminées, refusées, annulées ne comptent pas ; en attente compte | U `quota` (2 tests) ; I `reservations` « a cancelled reservation frees… the quota place » | OK |
+| R4 — pile 24 h acceptée, 24 h moins une minute refusée, 24 h + 1 min, après le début | U `cancellation` (4 tests) | OK |
+| R4 — 24 h réelles la nuit du changement d'heure (été et hiver) | U `cancellation` (4 tests « spring forward » / « fall back ») | OK |
+| R4 — en attente / validée annulables, refusée / déjà annulée non | U `cancellation` (4 tests) ; I `reservations` « already cancelled… cannot be cancelled again » | OK |
+| R4 — on n'annule que SES réservations (gestionnaire compris) | U `cancellation` « cannot cancel someone else's reservation (including a manager) » ; I `reservations` « a user cannot cancel someone else's reservation » | OK |
+| R4 — refus à moins de 24 h contre la base, réservation inchangée | I `reservations` « cancelling less than 24h before… is refused » | OK |
+| R5 — une ligne d'historique par demande | I `reservations` « each request creates one 'requested' line » | OK |
+| R5 — une ligne par annulation | I `reservations` « each cancellation creates one 'cancelled' line » | OK |
+| R5 — une ligne par validation et par refus | I `manager` « approves… with a history line », « rejects… with a history line » | OK |
+| R5 — demande refusée : aucune ligne | I `reservations` « a refused request writes nothing » | OK |
+| R5 — triggers : UPDATE et DELETE sur `reservation_events` refusés | aucun test automatique (vérifié à la main à l'étape 1.2 : erreur 1644, commandes et sortie dans le compte rendu) | **NON COUVERT** (par un test automatique) |
+| R6 — étudiant refusé en salle de TP, enseignant accepté | U `access` (2 tests) ; I `reservations` « a student who asks for a lab is refused », « a teacher… is accepted » | OK |
+| R6 — la restriction ne vise pas le matériel ni les salles normales | U `access` (2 tests) | OK |
+| R6 — une salle de TP est forcément une salle | U `resources` « a lab must be a room, not equipment » (+ contrainte CHECK en base) | OK |
+| R6 — ressource désactivée non réservable | U `access` (2 tests) ; I `reservations` « a deactivated resource cannot be reserved », I `manager` « a deactivated resource can no longer be reserved » | OK |
+| R6 — ressource avec réservations ou historique désactivée, pas supprimée ; réservations et historique consultables | U `resources` `getRemovalMode` (2 tests) ; I `manager` « removing a resource that has reservations deactivates it… », « only reservation was cancelled… deactivated », « never reserved is deleted for real » | OK |
+| R7 — seules les demandes en attente se décident | U `decision` (6 tests sur approved / rejected / cancelled) ; I `manager` « already approved… », « a cancelled request cannot be approved » | OK |
+| R7 — début passé : validation refusée, refus possible (bornes « maintenant » et « +1 min ») | U `decision` (4 tests) ; I `manager` « approving a request whose start has passed is refused », « can still be rejected » | OK |
+| Durée nulle | U `timeRange` « a zero duration is refused » | OK |
+| Durée négative | U `timeRange` « a negative duration is refused » | OK |
+| C1 — 5 min min., 10 h max., bornes incluses, minutes entières | U `timeRange` (7 tests) ; I `reservations` « C1 / C2: an invalid duration… is refused » | OK |
+| C2 — début ≤ maintenant refusé | U `timeRange` (3 tests) ; I `reservations` « … or a start in the past is refused » | OK |
+| C3 — un utilisateur ne peut pas avoir deux réservations qui se chevauchent | U `overlap` `checkUserAvailable` (4 tests) ; I `reservations` concurrence C3 | OK |
+| Passage de minuit | U `timeRange` « crossing midnight (23:00-01:00 Paris)… lasts 2 hours », U `parisTime` (2 tests d'affichage) | OK |
+| Heure inexistante (02h30 fin mars) refusée | U `parisTime` (4 tests : 02:00, 02:30 refusées ; 01:59, 03:00 acceptées) | OK |
+| Heure en double (02h30 fin octobre) : première occurrence | U `parisTime` (5 tests : 02:00, 02:30, 02:59 en double ; 01:59, 03:00 uniques) | OK |
+| Heure en double : on l'indique à l'utilisateur | la fonction renvoie l'indicateur `ambiguous` (testé en U `parisTime`) ; l'affichage du message n'est testé qu'à la main (`SCENARIO_TEST.md` C9, test navigateur de l'IA) | **NON COUVERT** (affichage) |
+| 01h00–04h00 la nuit du passage à l'heure d'hiver = 4 h réelles | U `timeRange` « 01:00-04:00 Paris on the fall-back night lasts 4 real hours » (+ nuit d'été : 2 h) | OK |
+| Stockage UTC / affichage Paris | U `parisTime` (`parisLocalToUtc`, `formatParis`, 6 tests) | OK |
+| Deux demandes simultanées, même créneau : une seule passe | I `reservations` « R1 / concurrency… only one succeeds » (échoue sans `FOR UPDATE`) | OK |
+| Deux demandes simultanées du même utilisateur, quota à 1 place : une seule passe | I `reservations` « R3 / concurrency… only one succeeds » (échoue sans `FOR UPDATE`) | OK |
+| Ordre des verrous utilisateur puis ressource (pas d'interblocage) | couvert indirectement : les tests de concurrence ne bloquent pas ; aucun test qui provoquerait un interblocage avec l'ordre inverse | **NON COUVERT** (directement) |
+| Changement de rôle enseignant → étudiant avec 4 réservations (dont TP) : conservées, nouvelle demande refusée | I `reservations` « Role change: a teacher with 4 active reservations… » ; U `quota` et U `access` « role change » | OK |
+| Changement de rôle effectif sans se reconnecter | I `auth` « promoted to manager gets access immediately », « demoted… loses access immediately » | OK |
+| Rôles — le gestionnaire ne réserve pas | U `access` ; I `reservations` « a manager cannot make a reservation » ; I `auth` « a manager who opens the reservation pages is refused » | OK |
+| Droits vérifiés côté serveur (pas seulement sur la page) | I `manager` « a teacher cannot approve… », « a student cannot remove a resource » ; I `historyExport` 401 / 403 | OK |
+| Auth — même message pour e-mail inconnu et mot de passe faux | I `auth` « give exactly the same error message » | OK |
+| Auth — jeton haché SHA-256, expiration 8 h, rôle absent de la session | I `auth` (2 tests) | OK |
+| Auth — session expirée / supprimée / inconnue : plus d'accès | I `auth` (4 tests, dont « one minute before expiry… still works ») | OK |
+| Auth — étudiant sur une page gestionnaire refusé, sans session → /login | I `auth` (5 tests « Access ») | OK |
+| Auth — cookie httpOnly | aucun test automatique (vérifié avec curl à l'étape 1.4 : en-tête `Set-Cookie` avec `HttpOnly`) | **NON COUVERT** (par un test automatique) |
+| D16 — modification d'une ressource qui a des réservations actives | U `resources` (5 tests) ; I `manager` (2 tests) | OK |
+| D4 — demande en attente sur une ressource désactivée encore décidable | I `manager` « D4: … can still be approved » | OK |
+| Historique — filtres | I `manager` (2 tests) | OK |
+| Bonus CSV — format, filtres, injection de formules, droits | U `csv` (6 tests) ; I `historyExport` (5 tests) | OK |
+| 2.1 — jeton valable 5 min (4 min 59 accepté, 5 min pile refusé) | U `passwordReset` (4 tests) ; I `passwordReset` « used exactly 5 minutes after… is refused » | OK |
+| 2.1 — jeton utilisable une seule fois | U `passwordReset` « already used is refused » ; I `passwordReset` « a link can only be used once » | OK |
+| 2.1 — jeton aléatoire stocké haché | I `passwordReset` « a token stored hashed, valid 5 minutes » | OK |
+| 2.1 — même message que l'e-mail existe ou non | I `passwordReset` « for an unknown e-mail, nothing is prepared… » (le service ne renvoie rien de différent ; le texte de la page n'est vérifié qu'à la main) | OK (service) |
+| 2.1 — envoi réel du mail | test de l'IA avec un faux serveur SMTP local ; envoi réel via Brevo vérifié par l'utilisateur ; aucun test automatique | **NON COUVERT** (par un test automatique) |
+| 2.1 — règle du mot de passe (8 à 72 octets, confirmation) | U `passwordReset` (5 tests) | OK |
+| 2.2 — modification du prénom, du nom, de l'e-mail (mot de passe exigé, e-mail unique) | U `profile` (8 tests) ; I `profile` (5 tests) | OK |
+| 2.2 / 2.3 — ancien mot de passe faux refusé | U `passwordReset` `checkPasswordChange` (2 tests) ; I `profile` « a wrong current password is refused » | OK |
+| D23 — sessions ouvertes conservées après réinitialisation ou changement | I `passwordReset` et I `profile` (1 test chacun) | OK |
+
+**Bilan du tableau : 61 lignes, 56 couvertes par au moins un test automatique, 5 « NON COUVERT » par un test automatique** (triggers d'historique, message « heure en double » à l'écran, ordre des verrous, cookie httpOnly, envoi réel du mail). Les cinq ont été vérifiés à la main ou dans un navigateur, ce qui est indiqué dans la colonne « Test(s) ».
+
+### Matière brute pour BILAN.md (à rédiger par l'utilisateur)
+
+**Ce qui fonctionne**
+- Toutes les règles R1 à R7, les règles ajoutées C1 à C3 et les cas limites du sujet, couverts par 239 tests (159 unitaires, 80 d'intégration) qui passent.
+- Connexion, sessions en base (jeton haché, 8 h), protection des pages par rôle, rôle relu à chaque requête (changement de rôle immédiat).
+- Réservations avec transaction et verrous : les tests de concurrence échouent si on retire `FOR UPDATE`, ce qui prouve que les verrous servent.
+- Historique en ajout seul protégé par des triggers MySQL.
+- Espace gestionnaire : demandes en attente, ressources (désactivation au lieu de suppression), historique filtrable, export CSV compatible Excel.
+- Mot de passe oublié (lien de 5 minutes, usage unique, envoi réel via Brevo vérifié), profil, changement de mot de passe avec l'ancien.
+- Lancement depuis un clone : `docker compose up`, `npm run db:seed`, `npm run dev` ; vérifié sur la machine de l'utilisateur avec MySQL 9.7.4.
+
+**Ce qui ne fonctionne pas ou reste fragile**
+- Aucune fonctionnalité demandée ne manque.
+- Les tests de l'IA ont tourné sur MySQL 8.0.46, l'application de l'utilisateur sur 9.7.4 (l'application et la connexion fonctionnent chez lui ; les tests d'intégration n'y ont pas été comparés ligne à ligne par l'IA).
+- En développement, le panneau d'erreur de Next.js s'affiche par-dessus la page « Le service ne répond pas » quand MySQL est arrêté.
+- Les mails envoyés via Brevo depuis une adresse Gmail peuvent arriver dans les spams (pas de domaine à soi).
+- Cinq points vérifiés seulement à la main (voir les lignes « NON COUVERT »).
+
+**Ce qui reste à faire (améliorations possibles, hors sujet ou non demandées)**
+- Tests automatiques pour les triggers d'historique, le cookie httpOnly et le message « heure en double ».
+- Tests de bout en bout de l'interface (par exemple avec Playwright, nouvelle dépendance à valider).
+- Limitation du nombre de tentatives de connexion et de demandes « mot de passe oublié ».
+- Pagination de l'historique (limité à 500 lignes à l'écran, 10 000 en export).
+- Page gestionnaire pour changer le rôle d'un utilisateur et créer des comptes (aujourd'hui en SQL, décisions D2 et D3).
+- Domaine d'envoi vérifié pour les mails, mise en ligne (hors périmètre).
+
+**Erreurs de l'IA que l'utilisateur a dû corriger ou signaler** (détail dans le tableau « Erreurs de l'IA et corrections » ci-dessus)
+- Oubli des commandes pour faire tourner l'application (docker compose), puis des identifiants du seed dans un compte rendu.
+- Script d'initialisation Docker rendu exécutable : « bad interpreter » sur MySQL 9.7, d'où « Access denied » puis « ECONNREFUSED » ; un premier correctif affirmé sans pouvoir être vérifié sur la vraie image n'a pas marché ; solution finale : création des bases dans le script de migration.
+- Interface jugée trop pauvre (« là ya rien ») : refonte complète à l'étape 1.7.
+- Envoi des mails : trois propositions avant la bonne (Gmail refusé par Google, Brevo mal expliqué, Resend limité à sa propre adresse faute d'avoir demandé l'objectif réel).
+- Erreurs repérées par l'IA elle-même : avertissement Vitest, connexion mysql2 refusée, garde-fou des tests d'intégration, message de désactivation qui disparaissait, bordure de tableau décalée, bouton d'export mal placé.
+
