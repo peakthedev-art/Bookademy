@@ -1,0 +1,6 @@
+.main {
+  max-width: 600px;
+  margin: var(--space-5) auto;
+  padding: var(--space-4);
+  text-align: center;
+}

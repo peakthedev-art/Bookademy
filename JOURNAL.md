@@ -9,11 +9,12 @@
 - Étape 1.3 (phase rouge) : 114 tests unitaires écrits pour R1–R4, R6, R7, C1–C3 et les cas limites de date ; ils échouaient tous (« Not implemented »), comme attendu en TDD.
 - Étape 1.3 (phase verte) : fonctions pures de `src/domain/` implémentées sans librairie ; 115/115 tests passent, quel que soit le fuseau horaire de la machine (testé avec TZ=UTC, Europe/Paris, America/New_York, Asia/Tokyo). Aucun test modifié.
 
+- Étape 1.4 : authentification. Connexion (e-mail + mot de passe bcrypt), session en BDD (jeton haché SHA-256, 8h), cookie httpOnly, déconnexion, protection des pages par rôle, rôle relu en BDD à chaque requête. 16 tests d'intégration passent ; vérification HTTP manuelle de l'IA (`next start` + curl) : sans cookie → /login, étudiant sur page gestionnaire → /forbidden, gestionnaire sur /reservations → /forbidden, session expirée → /login.
+
 ### Ne fonctionne pas
 - Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
 
 ### Reste à faire
-- 1.4 Authentification
 - 1.5 Réservations
 - 1.6 Gestionnaire
 - 1.7 Interface
@@ -50,6 +51,25 @@ Décisions de l'étape 1.2 :
 | D11 | Migrations appliquées par un script Node sans dépendance (`scripts/migrate.mts`) + table `schema_migrations` | Rejouable sans supprimer le volume ; réutilisable pour la base de test |
 | D12 | Image MySQL 9.7.4 LTS | Dernière LTS (annonce Oracle d'octobre 2026) |
 
+Décisions de l'étape 1.4 :
+
+| # | Décision | Raison |
+|---|---|---|
+| D13 | Base de test recréée une fois par lancement des tests d'intégration (DROP + CREATE + migrations), chaque test crée ses propres données | Les triggers interdisent de vider `reservation_events` ; rapide |
+| D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
+| D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
+
+Choix techniques de l'étape 1.4 :
+- Pool mysql2 unique, gardé dans `globalThis` pour ne pas recréer des connexions à chaque rechargement en développement.
+- Jeton : 32 octets aléatoires (`randomBytes`), en base64url dans le cookie, SHA-256 en base. Cookie `bookademy_session` : httpOnly, SameSite=Lax, Secure en production, expiration = celle de la session.
+- E-mail inconnu : on compare quand même le mot de passe à un faux hash bcrypt (même coût 12), pour que le temps de réponse ne révèle pas si l'e-mail existe. Message identique dans les deux cas.
+- Mot de passe limité à 72 caractères (limite de bcrypt), e-mail à 255.
+- Les sessions expirées d'un utilisateur sont supprimées quand il se reconnecte.
+- Contrôle d'accès dans chaque `page.tsx` via `requireRole()` (pas de middleware/proxy).
+- Après connexion : gestionnaire → `/manager/requests`, étudiant/enseignant → `/reservations` (pages provisoires).
+- Garde-fou des tests d'intégration : refus si `DB_TEST_NAME` ne contient pas « test » ou vaut `DB_NAME`.
+- Libellés français des rôles et statuts dans `src/domain/labels.ts` (D1).
+
 Choix techniques de l'étape 1.3 :
 - Les fonctions de règle renvoient `{ ok: true }` ou `{ ok: false, code, message }`. Les tests vérifient le `code` (stable), pas le texte du message (qui pourra être retouché à l'étape 1.7).
 - Phase rouge avec des fonctions vides qui lèvent « Not implemented » : les tests compilent (`tsc` OK) et chaque test échoue individuellement, au lieu d'un seul échec d'import.
@@ -74,6 +94,7 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 1.4 | Le garde-fou des tests d'intégration bloquait les tests : `DB_NAME` était déjà remplacé par la base de test quand le fichier de setup se relançait dans le worker Vitest | Chargement de l'environnement de test rendu idempotent (indicateur `BOOKADEMY_TEST_ENV_LOADED`) |
 | 1.2 | Le compte rendu donnait des commandes de vérification mais oubliait les commandes pour faire tourner l'app (ex. démarrage de Docker), l'utilisateur a dû deviner | Chaque fin d'étape contient désormais une section « Commandes à taper » complète, dans l'ordre |
 | 1.2 | Première version du script de migration : connexion refusée par mysql2 (« caching_sha2_password … RSA public key … disabled by default ») | Ajout de `allowPublicKeyRetrieval` limité à l'hôte local |
 | 1.1 | Première config Vitest nommée `vitest.config.ts` : Vite affichait un avertissement (syntaxe ESM chargée en CommonJS) | Renommée en `vitest.config.mts` |

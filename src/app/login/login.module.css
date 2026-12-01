@@ -1,0 +1,18 @@
+.main {
+  max-width: 400px;
+  margin: var(--space-5) auto;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-primary);
+}
+
+.subtitle {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+}

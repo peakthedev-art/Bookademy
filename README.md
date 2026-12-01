@@ -20,10 +20,13 @@ cp .env.example .env      # puis changer les mots de passe dans .env
 npm run db:up             # démarre MySQL et attend qu'il soit prêt
 npm run db:seed           # migrations + données de test sur reservations_db
 npm run db:migrate:test   # migrations sur la base de test reservations_test_db
-npm test                  # tests (Vitest)
+npm test                  # tests unitaires (sans Docker)
+npm run test:integration  # tests d'intégration (MySQL doit tourner)
 npm run build             # build de production
 npm run dev               # serveur de développement sur http://localhost:3000
 ```
+
+Ensuite, ouvre http://localhost:3000 et connecte-toi avec un des comptes du seed (voir plus bas).
 
 Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_PORT` dans `.env`.
 
@@ -42,6 +45,10 @@ Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_POR
 | `npm run db:migrate` | migrations sur `reservations_db` |
 | `npm run db:seed` | migrations + seed sur `reservations_db` |
 | `npm run db:migrate:test` | migrations sur `reservations_test_db` (jamais de seed) |
+
+### Tests d'intégration
+
+`npm run test:integration` supprime puis recrée **uniquement** la base `reservations_test_db` (connexion root), applique les migrations, puis lance les tests avec l'utilisateur `bookademy_app`. Par sécurité, le lancement est refusé si `DB_TEST_NAME` ne contient pas « test » ou est égal à `DB_NAME`. Chaque test crée ses propres utilisateurs (e-mails uniques).
 
 ### Comptes du seed (développement uniquement)
 
@@ -70,8 +77,9 @@ Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_POR
 | `npm run build` | build de production (inclut la vérification TypeScript) |
 | `npm start` | lance le build de production |
 | `npm run typecheck` | vérification TypeScript seule |
-| `npm test` | lance tous les tests une fois |
-| `npm run test:watch` | tests en mode surveillance |
+| `npm test` | tests unitaires (`tests/unit/`), sans base de données |
+| `npm run test:integration` | tests d'intégration (`tests/integration/`) : recrée `reservations_test_db` puis lance les tests |
+| `npm run test:watch` | tests unitaires en mode surveillance |
 
 ## Versions (vérifiées avec `npm view <paquet> version` le 30/11/2026)
 

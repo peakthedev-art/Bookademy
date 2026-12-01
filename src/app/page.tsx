@@ -1,10 +1,8 @@
-import styles from "./home.module.css";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/server/auth/currentUser";
+import { getHomePath } from "@/server/auth/roles";
 
-export default function HomePage() {
-  return (
-    <main className={styles.main}>
-      <h1 className={styles.title}>Bookademy</h1>
-      <p className={styles.subtitle}>Réservation de salles et de matériel</p>
-    </main>
-  );
+export default async function HomePage() {
+  const user = await getCurrentUser();
+  redirect(user ? getHomePath(user.roleId) : "/login");
 }

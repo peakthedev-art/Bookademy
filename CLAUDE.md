@@ -77,6 +77,12 @@ Statuts en anglais + libellés FR ; changement de rôle et création de comptes 
 Pages prévues : `/`, `/login`, `/reservations`, `/reservations/new`, `/manager/requests`, `/manager/resources`, `/manager/resources/[id]`, `/manager/history`, `/forbidden` ; étape 2 : `/forgot-password`, `/reset-password`, `/profile`.
 Server Actions prévues : login, logout, createReservation, cancelReservation, approveReservation, rejectReservation, createResource, updateResource, deactivateResource ; étape 2 : requestPasswordReset, resetPassword, updateProfile, changePassword.
 
+## Auth et tests (étape 1.4)
+- `src/server/auth/` : `session.ts` (jeton, hash, création/lecture/suppression), `login.ts` (`authenticate`), `access.ts` (`checkAccess`), `currentUser.ts` (`getCurrentUser`, `requireRole`, seul fichier qui lit le cookie), `roles.ts`.
+- `src/server/actions/auth.ts` : Server Actions `login`, `logout`.
+- Toute nouvelle logique serveur : une fonction de service testable (paramètres explicites, `now` passé en paramètre) + une fine Server Action.
+- `npm test` = unitaires ; `npm run test:integration` = intégration (recrée `reservations_test_db`, données créées par chaque test via `tests/integration/fixtures.ts`).
+
 ## Autonomie
 Sans demander : fichiers de l'étape en cours, installation des dépendances prévues, build, tests, docker compose up (sinon donner les commandes complètes). L'utilisateur fait lui-même les commits : donner le message.
 Demander AVANT : choix d'architecture non décrit, nouvelle dépendance, modification du schéma, commande destructrice (suppression de fichiers/volumes, reset BDD, git reset, force push), git push.
@@ -92,7 +98,7 @@ TypeScript strict, pas de `any`. Fonctions courtes, noms explicites. Aucun secre
 
 ## Étapes
 Chaque sous-étape = 1 commit, puis arrêt et attente du « OK ».
-- 0 Plan (fait). 1.1 Init (fait). 1.2 (fait) Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
+- 0 Plan (fait). 1.1 Init (fait). 1.2 (fait), 1.3 (fait), 1.4 (fait). 1.2 Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
 - Grande étape 2 (après validation de la 1) : mot de passe oublié (jeton haché, usage unique, 5 min, même message), profil (ancien mot de passe requis), tests.
 - Étape finale : tous les tests, tableau règle → tests → résultat (« NON COUVERT » si aucun test), mise à jour du JOURNAL, matière brute pour le BILAN.md (rédigé par l'utilisateur).
 
