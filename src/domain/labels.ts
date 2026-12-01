@@ -12,3 +12,15 @@ export const STATUS_LABELS: Record<ReservationStatus, string> = {
   rejected: "Refusée",
   cancelled: "Annulée",
 };
+
+export const ACTION_LABELS: Record<"requested" | "approved" | "rejected" | "cancelled", string> = {
+  requested: "Demande",
+  approved: "Validation",
+  rejected: "Refus",
+  cancelled: "Annulation",
+};
+
+export const RESOURCE_TYPE_LABELS: Record<"room" | "equipment", string> = {
+  room: "Salle",
+  equipment: "Matériel",
+};

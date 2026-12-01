@@ -1,0 +1,15 @@
+.message {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+}
+
+.error {
+  background: #fdecea;
+  color: var(--color-danger);
+}
+
+.success {
+  background: #e6f4ea;
+  color: var(--color-success);
+}

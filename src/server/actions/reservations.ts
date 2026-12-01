@@ -7,6 +7,7 @@ import { ROLE } from "@/domain/types";
 import { requireRole } from "@/server/auth/currentUser";
 import { cancelReservation } from "@/server/reservations/cancelReservation";
 import { createReservation } from "@/server/reservations/createReservation";
+import { readPositiveInteger, readText } from "./formData";
 
 export type ReservationFormState = {
   error: string | null;
@@ -17,16 +18,6 @@ export type ReservationFormState = {
 export type CancelFormState = {
   error: string | null;
 };
-
-function readText(formData: FormData, name: string): string {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function readPositiveInteger(formData: FormData, name: string): number | null {
-  const text = readText(formData, name);
-  return /^[1-9]\d{0,9}$/.test(text) ? Number(text) : null;
-}
 
 function failure(message: string): ReservationFormState {
   return { error: message, success: null, notices: [] };

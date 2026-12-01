@@ -13,13 +13,14 @@
 
 - Étape 1.5 : réservations. Demande (transaction READ COMMITTED, verrous `FOR UPDATE` utilisateur puis ressource, R1/R2/R3/R6/C1/C2/C3, ligne d'historique), liste « Mes réservations », annulation (R4 + historique). 34 tests d'intégration passent (dont les 5 imposés). Preuve que les verrous comptent : sans `FOR UPDATE`, les 3 tests de concurrence échouent. Parcours complet testé par l'IA dans un vrai navigateur (Chrome piloté par script) : connexion, refus de page, demande, conflits, durée trop courte, heure inexistante, heure en double, annulation, déconnexion.
 
+- Étape 1.6 : gestionnaire. Demandes en attente (valider/refuser, R7, historique), CRUD des ressources (création, modification limitée par D16, suppression physique si jamais réservée sinon désactivation, R6), historique complet filtrable (ressource, demandeur, action, période). Le rôle gestionnaire est revérifié dans chaque service, pas seulement sur la page. 127 tests unitaires (+11) et 55 tests d'intégration (+21) passent ; parcours testé dans un navigateur.
+
 ### Ne fonctionne pas
 - Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
 - Quand MySQL est injoignable, la page /login plante (écran d'erreur Next) au lieu d'afficher un message lisible. À corriger à l'étape 1.7.
 - Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
 
 ### Reste à faire
-- 1.6 Gestionnaire
 - 1.7 Interface
 - 1.8 Bonus export CSV
 - Grande étape 2 (mot de passe), étape finale
@@ -61,6 +62,21 @@ Décisions de l'étape 1.4 :
 | D13 | Base de test recréée une fois par lancement des tests d'intégration (DROP + CREATE + migrations), chaque test crée ses propres données | Les triggers interdisent de vider `reservation_events` ; rapide |
 | D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
 | D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
+
+Décisions de l'étape 1.6 :
+
+| # | Décision | Raison |
+|---|---|---|
+| D16 | Une ressource qui a des réservations actives (en attente ou validées, pas encore terminées) ne peut changer ni de type, ni de « salle de TP », ni de « validation requise » ; seul son nom reste modifiable | Choix de l'utilisateur : éviter que des réservations existantes ne respectent plus les règles de leur ressource |
+
+Choix techniques de l'étape 1.6 :
+- Règles pures dans `src/domain/resources.ts` (`checkResourceInput`, `checkResourceEdit`, `getRemovalMode`) avec tests unitaires.
+- « Jamais réservée » = aucune ligne dans `reservations`, quel que soit le statut (une réservation annulée a un historique, donc la ressource est désactivée, pas supprimée).
+- Un seul bouton « Supprimer ou désactiver » : le serveur choisit selon R6 et redirige vers la liste avec le message correspondant.
+- Valider/Refuser : `SELECT … FOR UPDATE` sur la réservation, R7, mise à jour + ligne d'historique dans la même transaction. Le bouton « Valider » est masqué quand le début est passé, mais le serveur refuse de toute façon.
+- Suppression/désactivation : verrou sur la ressource, comme `createReservation`, pour qu'une demande et une suppression simultanées ne se croisent pas.
+- Historique : filtres en paramètres d'URL (formulaire GET), dates du filtre en heure de Paris (jour « au » inclus), 500 lignes les plus récentes.
+- Navigation dans l'en-tête selon le rôle.
 
 Choix techniques de l'étape 1.5 :
 - Service `createReservation` : contrôles purs d'abord (C1, C2) sans toucher la base, puis transaction : verrou utilisateur, verrou ressource, lecture des réservations actives de l'utilisateur et des chevauchements de la ressource, application des règles du domaine, insertion + historique. Une règle refusée → rollback, rien n'est écrit.
@@ -106,6 +122,7 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 1.6 | Après une désactivation, le bloc « Supprimer » disparaissait avec son message de confirmation : l'utilisateur ne voyait aucun retour (repéré par l'IA pendant son test navigateur) | Redirection vers la liste des ressources avec un message, comme pour la suppression |
 | 1.5 | Le premier correctif (script rendu non exécutable, mode 644) n'a pas suffi : l'image MySQL 9.7 affichait toujours « bad interpreter: Permission denied » sur le script monté depuis le Mac. L'IA avait affirmé la cause sans pouvoir la vérifier sur l'image réelle. | Suppression du script d'init Docker : `scripts/migrate.mts` crée maintenant les bases et `bookademy_app` (CREATE IF NOT EXISTS + ALTER USER + GRANT) avec les valeurs de `.env`. Testé sur une base vierge, puis avec un mot de passe désynchronisé (resynchronisé), puis connexion des 3 comptes dans un navigateur. |
 | 1.2 → 1.5 | Vraie cause de « Access denied » puis de « ECONNREFUSED » : le script `db/docker/01_create_databases_and_app_user.sh` avait été rendu exécutable par l'IA. L'image MySQL tente alors de l'exécuter depuis le dossier monté et échoue (« /bin/bash: bad interpreter: Permission denied ») : ni bases ni `bookademy_app` créés, puis MySQL ne redémarre plus sur le volume à moitié initialisé. L'IA n'avait testé le script qu'en le lançant à la main avec `bash`, jamais via l'entrypoint de l'image Docker. | Script rendu non exécutable (mode 644, l'image le lit avec son propre bash) et `set -euo pipefail` retiré (il aurait modifié le shell de l'entrypoint) ; volume Docker recréé par l'utilisateur. |
 | 1.4 | « Access denied » à la connexion chez l'utilisateur pour tous les comptes : l'IA n'avait testé qu'avec sa propre base, sans prévoir le cas d'un compte `bookademy_app` absent ou désynchronisé, ni de procédure de dépannage | Script d'init rendu rejouable (`ALTER USER`) + section « Dépannage » dans le README (à confirmer par l'utilisateur) |

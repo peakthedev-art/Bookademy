@@ -32,6 +32,9 @@ export type RuleErrorCode =
   | "START_NOT_IN_FUTURE"
   | "INVALID_DATE_FORMAT"
   | "INVALID_TIME_FORMAT"
-  | "NONEXISTENT_LOCAL_TIME";
+  | "NONEXISTENT_LOCAL_TIME"
+  | "INVALID_RESOURCE_NAME"
+  | "LAB_MUST_BE_ROOM"
+  | "RESOURCE_HAS_ACTIVE_RESERVATIONS";
 
 export type RuleResult = { ok: true } | { ok: false; code: RuleErrorCode; message: string };

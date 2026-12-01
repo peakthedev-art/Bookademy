@@ -21,6 +21,10 @@ export const RULE_MESSAGES: Record<RuleErrorCode, string> = {
   INVALID_TIME_FORMAT: "L'heure est invalide (format attendu : HH:MM).",
   NONEXISTENT_LOCAL_TIME:
     "Cette heure n'existe pas à Paris ce jour-là (passage à l'heure d'été) : choisissez une autre heure.",
+  INVALID_RESOURCE_NAME: "Le nom de la ressource est obligatoire (100 caractères maximum).",
+  LAB_MUST_BE_ROOM: "Seule une salle peut être une salle de TP, pas un matériel.",
+  RESOURCE_HAS_ACTIVE_RESERVATIONS:
+    "Cette ressource a des réservations actives : seul son nom peut être modifié (type, salle de TP et validation requise sont bloqués).",
 };
 
 export function accept(): RuleResult {
