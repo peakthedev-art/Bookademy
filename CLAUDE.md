@@ -101,7 +101,7 @@ Server Actions prévues : login, logout, createReservation, cancelReservation, a
 - Seule Route Handler du projet : `src/app/manager/history/export/route.ts` (D17). Logique dans `src/server/manager/historyExport.ts`, filtres partagés dans `historyFilters.ts`, CSV pur dans `src/domain/csv.ts` (séparateur `;`, BOM, anti-injection de formules).
 
 ## Mot de passe (grande étape 2)
-- Dépendance ajoutée avec accord : `nodemailer` (D19), SMTP Resend (D24 : sans domaine, envoi uniquement vers l'adresse du compte Resend). Variables `.env` : `APP_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (jamais commitées, jamais demandées dans le chat).
+- Dépendance ajoutée avec accord : `nodemailer` (D19), relais SMTP Brevo (D24 : toutes adresses, expéditeur validé dans Brevo). Variables `.env` : `APP_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (jamais commitées, jamais demandées dans le chat).
 - `src/domain/passwordReset.ts` (règles pures), `src/server/password/` (`passwordReset.ts`, `passwordHash.ts`), `src/server/mail/mailer.ts`, `src/server/auth/tokens.ts` (jeton + SHA-256 partagés avec les sessions).
 - Envoi du mail dans `after()` (après la réponse).
 - Profil : `src/domain/profile.ts`, `src/server/profile/profile.ts` (`updateProfile` demande le mot de passe actuel si l'e-mail change, `changePassword`), page `/profile`. Décisions D19 à D23 dans JOURNAL.md.

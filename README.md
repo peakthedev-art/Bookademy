@@ -60,24 +60,25 @@ Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_POR
 
 ### Envoi des e-mails (mot de passe oublié)
 
-Les e-mails partent par le SMTP de **Resend** (compte gratuit et personnel, sans organisation). N'importe quel autre service SMTP fonctionne aussi : seules les variables changent.
+Les e-mails partent par le relais SMTP de **Brevo** : gratuit (300 mails par jour), sans carte bancaire, et vers **n'importe quelle adresse**. N'importe quel autre service SMTP fonctionne aussi : seules les variables changent.
 
-1. Créer un compte sur https://resend.com (e-mail, Google ou GitHub). L'adresse de ce compte est **la seule** à laquelle Resend acceptera d'envoyer (tant qu'on n'a pas de nom de domaine à soi).
-2. Menu « API Keys » → « Create API Key » (droit « Sending access ») → copier la clé (elle commence par `re_` et n'est affichée qu'une fois).
-3. Dans `.env` (jamais commité) :
+1. Créer un compte gratuit sur https://www.brevo.com. Le champ « organisation / entreprise » est un simple texte : mettre son nom ou « Bookademy ».
+2. **Valider l'adresse expéditrice** : menu « Expéditeurs, domaines et IP dédiées » → « Expéditeurs » → « Ajouter un expéditeur » → ton adresse (par exemple ton Gmail) → cliquer sur le lien (ou saisir le code) reçu par mail.
+3. **Créer une clé SMTP** : menu « SMTP & API » → onglet « SMTP » → « Générer une nouvelle clé SMTP ». Noter aussi le **Login** affiché sur cette page (de la forme `xxxx@smtp-brevo.com`).
+4. Dans `.env` (jamais commité), puis relancer `npm run dev` :
 
 ```
 APP_BASE_URL=http://localhost:3000
-SMTP_HOST=smtp.resend.com
-SMTP_PORT=465
-SMTP_USER=resend
-SMTP_PASSWORD=re_ta_cle_api
-MAIL_FROM=onboarding@resend.dev
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_USER=le_login_affiché@smtp-brevo.com
+SMTP_PASSWORD=la_clé_smtp
+MAIL_FROM=adresse.validée.à.l.étape.2@gmail.com
 ```
 
-4. Mettre l'adresse du compte Resend sur un compte Bookademy (page « Mon profil » : clic sur son nom dans l'en-tête, ou en SQL), puis utiliser « Mot de passe oublié ? » avec cette adresse.
+Le port 587 négocie une connexion chiffrée (STARTTLS) ; le port 465 (SSL direct) fonctionne aussi.
 
-Si rien n'arrive, regarde le terminal de `npm run dev` (message « Password reset e-mail could not be sent » suivi de la raison) et le dossier spam. L'erreur « You can only send testing emails to your own email address » veut dire que l'adresse saisie n'est pas celle du compte Resend.
+Le lien de réinitialisation n'est envoyé que si l'adresse saisie correspond à un compte Bookademy (page « Mon profil » : clic sur son nom dans l'en-tête, ou en SQL). Si rien n'arrive : regarder le terminal de `npm run dev` (ligne « Password reset e-mail could not be sent » suivie de la raison) et le dossier spam. Un mail envoyé depuis une adresse Gmail par un autre serveur que Google peut être classé en spam.
 
 ### Comptes du seed (développement uniquement)
 

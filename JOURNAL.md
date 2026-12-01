@@ -19,14 +19,15 @@
 
 - Étape 1.8 (bonus) : export CSV de l'historique pour le gestionnaire (bouton « Exporter en CSV » sur la page Historique, mêmes filtres que la page, 10 000 lignes au plus). 135 tests unitaires et 60 tests d'intégration passent ; téléchargement vérifié dans un navigateur et refus sans session (HTTP 401) vérifié avec curl.
 
-- Étape 2.1 : mot de passe oublié. Demande par e-mail (même message que l'adresse existe ou non), jeton aléatoire stocké haché (SHA-256), valable 5 minutes, utilisable une seule fois, une nouvelle demande remplace l'ancienne ; page de nouveau mot de passe ; envoi par nodemailer (SMTP Resend). 145 tests unitaires (+10) et 70 tests d'intégration (+10) passent. Parcours complet vérifié dans un navigateur, y compris la réception du mail et l'ouverture du lien, avec un serveur SMTP de test local (l'IA ne peut pas joindre Gmail).
+- Étape 2.1 : mot de passe oublié. Demande par e-mail (même message que l'adresse existe ou non), jeton aléatoire stocké haché (SHA-256), valable 5 minutes, utilisable une seule fois, une nouvelle demande remplace l'ancienne ; page de nouveau mot de passe ; envoi par nodemailer (relais SMTP Brevo). 145 tests unitaires (+10) et 70 tests d'intégration (+10) passent. Parcours complet vérifié dans un navigateur, y compris la réception du mail et l'ouverture du lien, avec un serveur SMTP de test local ; l'envoi réel via Brevo a été vérifié par l'utilisateur.
 
 - Étape 2.2 : page « Mon profil » (accessible à tous les rôles depuis l'en-tête). Modification du prénom, du nom et de l'e-mail (changer d'e-mail demande le mot de passe actuel, e-mail unique) ; changement de mot de passe avec l'ancien, qui doit être correct. 153 tests unitaires (+8) et 80 tests d'intégration (+10) passent ; parcours testé dans un navigateur.
 
+- Vérifié par l'utilisateur sur sa machine : MySQL 9.7.4 dans Docker, migrations et seed (après le correctif de la création des bases et de `bookademy_app` dans `scripts/migrate.mts`), connexion des trois comptes, et réception réelle du mail de réinitialisation via Brevo.
+
 ### Ne fonctionne pas
-- Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
 - En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
-- Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
+- Tous les tests de l'IA ont tourné sur MySQL 8.0.46 (Docker Hub inaccessible depuis son environnement) ; l'utilisateur fait tourner l'application sur MySQL 9.7.4.
 
 ### Reste à faire
 - Grande étape 2 (mot de passe), étape finale
@@ -74,7 +75,7 @@ Décisions de la grande étape 2 :
 | # | Décision | Raison |
 |---|---|---|
 | D19 | Nouvelle dépendance `nodemailer` 10.6.2 (elle fournit ses propres types), identifiants uniquement dans `.env` | Le mail doit arriver dans une vraie boîte ; choix de l'utilisateur |
-| D24 | Envoi par le SMTP de **Resend** (compte personnel gratuit, expéditeur `onboarding@resend.dev`) ; configuration SMTP générique (`SMTP_PASSWORD`, `MAIL_FROM` séparé de l'identifiant) | Gmail : Google a refusé de créer le mot de passe d'application. Brevo : l'inscription demande une organisation. Resend : inscription personnelle, aucun changement de code. Limite acceptée : sans domaine, Resend n'envoie qu'à l'adresse du compte Resend |
+| D24 | Envoi par le relais SMTP de **Brevo** (gratuit, 300 mails/jour, toutes adresses, expéditeur = adresse validée par un clic) ; configuration SMTP générique (`SMTP_PASSWORD`, `MAIL_FROM` séparé de l'identifiant) | Gmail : Google a refusé de créer le mot de passe d'application. Resend : sans domaine vérifié, n'envoie qu'à l'adresse du compte Resend (erreur 550), alors que l'objectif est d'écrire à toutes les adresses. Brevo : le champ « organisation » est un simple texte. Choix de l'utilisateur |
 | D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
 | D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
 | D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |
@@ -178,7 +179,8 @@ Choix techniques de l'étape 1.1 :
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
 | 2.1 | Le premier choix d'envoi (Gmail + mot de passe d'application) n'a pas fonctionné : Google a renvoyé une erreur à la création du mot de passe d'application. L'IA n'avait pas prévu de solution de repli | Configuration SMTP rendue générique (D24) |
-| 2.1 | Deuxième proposition (Brevo) inadaptée : l'inscription demande une organisation, ce que l'IA n'avait pas vérifié avant de la proposer | Passage à Resend (compte personnel), sans changement de code |
+| 2.1 | Deuxième proposition (Brevo) mal expliquée : l'IA n'avait pas précisé que le champ « organisation » est un simple texte, l'utilisateur a cru qu'il fallait une vraie entreprise | Passage temporaire à Resend |
+| 2.1 | Troisième proposition (Resend sans domaine) : l'IA avait signalé la limite (envoi seulement à l'adresse du compte Resend) mais n'avait pas demandé l'objectif réel (écrire à toutes les adresses). Erreur 550 au premier test | Retour à Brevo en expliquant le champ « organisation » ; aucun changement de code (configuration SMTP générique) |
 | 1.7 | Sur la page Ressources, une cellule de tableau en `display: flex` décalait la bordure de la première ligne (vu sur capture d'écran) | Les étiquettes sont placées dans un `div` à l'intérieur de la cellule |
 | 1.6 | Après une désactivation, le bloc « Supprimer » disparaissait avec son message de confirmation : l'utilisateur ne voyait aucun retour (repéré par l'IA pendant son test navigateur) | Redirection vers la liste des ressources avec un message, comme pour la suppression |
 | 1.5 | Le premier correctif (script rendu non exécutable, mode 644) n'a pas suffi : l'image MySQL 9.7 affichait toujours « bad interpreter: Permission denied » sur le script monté depuis le Mac. L'IA avait affirmé la cause sans pouvoir la vérifier sur l'image réelle. | Suppression du script d'init Docker : `scripts/migrate.mts` crée maintenant les bases et `bookademy_app` (CREATE IF NOT EXISTS + ALTER USER + GRANT) avec les valeurs de `.env`. Testé sur une base vierge, puis avec un mot de passe désynchronisé (resynchronisé), puis connexion des 3 comptes dans un navigateur. |

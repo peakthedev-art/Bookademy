@@ -136,7 +136,7 @@ Menu « Ressources ».
 
 ## J. Mot de passe oublié (grande étape 2)
 
-Pré-requis : `.env` rempli avec ta clé Resend (voir README, « Envoi des e-mails »), et un compte qui porte l'adresse de ton compte Resend (en SQL pour l'instant : `docker exec -it bookademy-db mysql -uroot -p reservations_db -e "UPDATE users SET email = 'ton.adresse@exemple.fr' WHERE id = 1"`).
+Pré-requis : `.env` rempli avec tes identifiants Brevo (voir README, « Envoi des e-mails »), et un compte qui porte ton adresse perso (en SQL pour l'instant : `docker exec -it bookademy-db mysql -uroot -p reservations_db -e "UPDATE users SET email = 'ton.adresse@exemple.fr' WHERE id = 1"`).
 
 - [ ] **J1. Adresse inconnue.** Page de connexion → « Mot de passe oublié ? » → `personne@bookademy.test`.
   Attendu : « Si un compte existe pour cette adresse, un e-mail … vient d'être envoyé. Le lien est valable 5 minutes. » et aucun mail reçu.
