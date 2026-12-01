@@ -42,6 +42,10 @@ export type RuleErrorCode =
   | "PASSWORD_TOO_SHORT"
   | "PASSWORD_TOO_LONG"
   | "PASSWORD_CONFIRMATION_MISMATCH"
-  | "PASSWORD_UNCHANGED";
+  | "PASSWORD_UNCHANGED"
+  | "INVALID_PERSON_NAME"
+  | "INVALID_EMAIL"
+  | "EMAIL_TAKEN"
+  | "CURRENT_PASSWORD_INCORRECT";
 
 export type RuleResult = { ok: true } | { ok: false; code: RuleErrorCode; message: string };

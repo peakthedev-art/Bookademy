@@ -32,6 +32,10 @@ export const RULE_MESSAGES: Record<RuleErrorCode, string> = {
   PASSWORD_TOO_LONG: "Le mot de passe est trop long (72 octets au maximum, les lettres accentuées comptent double).",
   PASSWORD_CONFIRMATION_MISMATCH: "Les deux mots de passe saisis ne sont pas identiques.",
   PASSWORD_UNCHANGED: "Le nouveau mot de passe doit être différent de l'ancien.",
+  INVALID_PERSON_NAME: "Le prénom et le nom sont obligatoires (100 caractères maximum chacun).",
+  INVALID_EMAIL: "L'adresse e-mail n'est pas valide.",
+  EMAIL_TAKEN: "Cette adresse e-mail est déjà utilisée par un autre compte.",
+  CURRENT_PASSWORD_INCORRECT: "Le mot de passe actuel est incorrect.",
 };
 
 export function accept(): RuleResult {

@@ -157,6 +157,28 @@ Pré-requis : `.env` rempli avec ta clé Resend (voir README, « Envoi des e-mai
 - [ ] **J9. Lien remplacé.** Demander deux liens d'affilée ; ouvrir le **premier**.
   Attendu : « Ce lien de réinitialisation n'est pas valide. Demandez un nouveau lien. »
 
+## K. Profil (grande étape 2)
+
+Connecté en **étudiant**, cliquer sur son nom dans l'en-tête (« mon profil »).
+
+- [ ] **K1. Prénom.** Changer le prénom, « Enregistrer ».
+  Attendu : « Informations enregistrées. » et le nouveau prénom dans l'en-tête.
+- [ ] **K2. Nom vide (DevTools).** Retirer `required` du champ Nom, le vider, enregistrer.
+  Attendu : « Le prénom et le nom sont obligatoires (100 caractères maximum chacun). »
+- [ ] **K3. E-mail invalide (DevTools).** Passer le champ e-mail en `type="text"`, saisir `lea.exemple.fr`.
+  Attendu : « L'adresse e-mail n'est pas valide. »
+- [ ] **K4. Changer d'e-mail.** Modifier l'e-mail : un champ « Mot de passe actuel » apparaît. Saisir un mauvais mot de passe.
+  Attendu : « Le mot de passe actuel est incorrect. »
+- [ ] **K5. E-mail déjà pris.** E-mail `enseignant@bookademy.test` + bon mot de passe.
+  Attendu : « Cette adresse e-mail est déjà utilisée par un autre compte. »
+- [ ] **K6. E-mail OK.** Une nouvelle adresse + bon mot de passe : « Informations enregistrées. » Se déconnecter et se reconnecter avec la nouvelle adresse.
+- [ ] **K7. Ancien mot de passe faux.** Bloc « Mot de passe » : mauvais mot de passe actuel.
+  Attendu : « Le mot de passe actuel est incorrect. »
+- [ ] **K8. Même mot de passe.** Mot de passe actuel correct, et le même comme nouveau.
+  Attendu : « Le nouveau mot de passe doit être différent de l'ancien. »
+- [ ] **K9. Réussite.** Nouveau mot de passe valide, confirmé.
+  Attendu : « Mot de passe modifié. » ; la session reste ouverte ; à la reconnexion, seul le nouveau mot de passe marche.
+
 ## I. Base de données arrêtée
 
 - [ ] **I1.** `docker compose stop db`, puis essayer de se connecter.

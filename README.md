@@ -75,7 +75,7 @@ SMTP_PASSWORD=re_ta_cle_api
 MAIL_FROM=onboarding@resend.dev
 ```
 
-4. Mettre l'adresse du compte Resend sur un compte Bookademy (page Profil, ou en SQL), puis utiliser « Mot de passe oublié ? » avec cette adresse.
+4. Mettre l'adresse du compte Resend sur un compte Bookademy (page « Mon profil » : clic sur son nom dans l'en-tête, ou en SQL), puis utiliser « Mot de passe oublié ? » avec cette adresse.
 
 Si rien n'arrive, regarde le terminal de `npm run dev` (message « Password reset e-mail could not be sent » suivi de la raison) et le dossier spam. L'erreur « You can only send testing emails to your own email address » veut dire que l'adresse saisie n'est pas celle du compte Resend.
 

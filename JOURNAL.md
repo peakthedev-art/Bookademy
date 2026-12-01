@@ -21,6 +21,8 @@
 
 - Étape 2.1 : mot de passe oublié. Demande par e-mail (même message que l'adresse existe ou non), jeton aléatoire stocké haché (SHA-256), valable 5 minutes, utilisable une seule fois, une nouvelle demande remplace l'ancienne ; page de nouveau mot de passe ; envoi par nodemailer (SMTP Resend). 145 tests unitaires (+10) et 70 tests d'intégration (+10) passent. Parcours complet vérifié dans un navigateur, y compris la réception du mail et l'ouverture du lien, avec un serveur SMTP de test local (l'IA ne peut pas joindre Gmail).
 
+- Étape 2.2 : page « Mon profil » (accessible à tous les rôles depuis l'en-tête). Modification du prénom, du nom et de l'e-mail (changer d'e-mail demande le mot de passe actuel, e-mail unique) ; changement de mot de passe avec l'ancien, qui doit être correct. 153 tests unitaires (+8) et 80 tests d'intégration (+10) passent ; parcours testé dans un navigateur.
+
 ### Ne fonctionne pas
 - Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
 - En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
@@ -85,6 +87,14 @@ Choix techniques de l'étape 2.1 :
 - Réinitialisation dans une transaction avec `SELECT … FOR UPDATE` sur le jeton : deux clics simultanés ne peuvent pas l'utiliser deux fois.
 - Le mail est envoyé après la réponse (`after()` de Next) : la page répond aussi vite que l'adresse existe ou non, et une panne SMTP ne bloque pas l'utilisateur (l'erreur est écrite dans le terminal du serveur).
 - Le service ne dépend pas de l'envoi : `createPasswordResetRequest` renvoie le mail à envoyer, ce qui permet de le tester sans envoyer de vrai mail.
+
+Choix techniques de l'étape 2.2 :
+- Règles pures dans `src/domain/profile.ts` (`checkProfileInput`, `isEmailChange`), écrites après leurs tests unitaires.
+- Changer d'e-mail demande le mot de passe actuel (l'e-mail sert à se connecter et à recevoir le lien de réinitialisation : sans cette protection, quelqu'un qui trouve une session ouverte pourrait s'approprier le compte). Le champ n'apparaît que si l'e-mail change.
+- E-mails enregistrés en minuscules et sans espaces ; doublon détecté par la contrainte UNIQUE (`EMAIL_TAKEN`).
+- `changePassword` : verrou sur la ligne de l'utilisateur, vérification de l'ancien mot de passe avec bcrypt, puis règles D22. Les sessions restent ouvertes (D23).
+- Le rôle n'est pas dans le formulaire et n'est jamais lu depuis le formulaire : il reste modifiable uniquement en SQL (D2).
+- Lien « mon profil » sur le nom dans l'en-tête.
 
 Décisions de l'étape 1.8 :
 

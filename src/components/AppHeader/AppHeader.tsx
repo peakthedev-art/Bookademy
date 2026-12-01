@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ROLE_LABELS } from "@/domain/labels";
 import { ROLE } from "@/domain/types";
 import type { RoleId } from "@/domain/types";
@@ -42,12 +43,12 @@ export function AppHeader({ user }: AppHeaderProps) {
           <span className={styles.avatar} aria-hidden="true">
             {initials(user)}
           </span>
-          <span className={styles.identity}>
+          <Link href="/profile" className={styles.identity} title="Mon profil">
             <span className={styles.name}>
               {user.name} {user.surname}
             </span>
-            <span className={styles.role}>{ROLE_LABELS[user.roleId]}</span>
-          </span>
+            <span className={styles.role}>{ROLE_LABELS[user.roleId]} · mon profil</span>
+          </Link>
           <form action={logout}>
             <button type="submit" className={styles.logout}>
               Se déconnecter

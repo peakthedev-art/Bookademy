@@ -53,6 +53,17 @@
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  color: #fff;
+  text-decoration: none;
+}
+
+.identity:hover {
+  color: #fff;
+}
+
+.identity:hover .role {
+  color: var(--color-highlight);
+  text-decoration: underline;
 }
 
 .name {
