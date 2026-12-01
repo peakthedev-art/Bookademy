@@ -97,4 +97,5 @@ Chaque sous-étape = 1 commit, puis arrêt et attente du « OK ».
 - Étape finale : tous les tests, tableau règle → tests → résultat (« NON COUVERT » si aucun test), mise à jour du JOURNAL, matière brute pour le BILAN.md (rédigé par l'utilisateur).
 
 ## Format de réponse en fin d'étape
+Toujours inclure une section « Commandes à taper » : toutes les commandes, dans l'ordre, pour faire tourner l'app à l'état de l'étape (Docker, migrations, npm…), en plus des commandes de vérification.
 1. Fichiers créés/modifiés. 2. Choix et pourquoi. 3. Commandes lancées et résultats. 4. Comment l'utilisateur vérifie. 5. Ce qui reste incertain. 6. Message de commit. 7. Étape suivante. Puis mise à jour de JOURNAL.md (Fonctionne/Ne fonctionne pas/Reste à faire ; Décisions ; Erreurs de l'IA et corrections) et arrêt.
