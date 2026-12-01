@@ -121,7 +121,7 @@ TypeScript strict, pas de `any`. Fonctions courtes, noms explicites. Aucun secre
 
 ## Étapes
 Chaque sous-étape = 1 commit, puis arrêt et attente du « OK ».
-- 0 Plan (fait). 1.1 Init (fait). 1.2 (fait), 1.3 (fait), 1.4 (fait), 1.5 (fait), 1.6 (fait), 1.7 (fait), 1.8 (fait), 2.1 (fait), 2.2 (fait). 1.2 Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
+- 0 Plan (fait). 1.1 Init (fait). 1.2 (fait), 1.3 (fait), 1.4 (fait), 1.5 (fait), 1.6 (fait), 1.7 (fait), 1.8 (fait), 2.1 (fait), 2.2 (fait), 2.3 (fait). 1.2 Docker + BDD + migrations + triggers + seed + base de test. 1.3 Règles métier en TDD (commit `test:` puis `feat:`). 1.4 Auth (session hachée en BDD, cookie httpOnly, 8h, même message d'erreur). 1.5 Réservations (transactions, verrous, historique, tests d'intégration). 1.6 Gestionnaire. 1.7 Interface + scénario de test manuel. 1.8 Bonus export CSV.
 - Grande étape 2 (après validation de la 1) : mot de passe oublié (jeton haché, usage unique, 5 min, même message), profil (ancien mot de passe requis), tests.
 - Étape finale : tous les tests, tableau règle → tests → résultat (« NON COUVERT » si aucun test), mise à jour du JOURNAL, matière brute pour le BILAN.md (rédigé par l'utilisateur).
 

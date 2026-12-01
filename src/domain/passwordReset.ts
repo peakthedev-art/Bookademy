@@ -36,3 +36,24 @@ export function checkNewPassword(password: string, confirmation: string): RuleRe
   }
   return accept();
 }
+
+export type PasswordChange = {
+  currentPasswordIsCorrect: boolean;
+  currentPassword: string;
+  newPassword: string;
+  confirmation: string;
+};
+
+export function checkPasswordChange(change: PasswordChange): RuleResult {
+  if (!change.currentPasswordIsCorrect) {
+    return refuse("CURRENT_PASSWORD_INCORRECT");
+  }
+  const newPasswordRule = checkNewPassword(change.newPassword, change.confirmation);
+  if (!newPasswordRule.ok) {
+    return newPasswordRule;
+  }
+  if (change.newPassword === change.currentPassword) {
+    return refuse("PASSWORD_UNCHANGED");
+  }
+  return accept();
+}

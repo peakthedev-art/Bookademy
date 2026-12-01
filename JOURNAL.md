@@ -23,6 +23,8 @@
 
 - Étape 2.2 : page « Mon profil » (accessible à tous les rôles depuis l'en-tête). Modification du prénom, du nom et de l'e-mail (changer d'e-mail demande le mot de passe actuel, e-mail unique) ; changement de mot de passe avec l'ancien, qui doit être correct. 153 tests unitaires (+8) et 80 tests d'intégration (+10) passent ; parcours testé dans un navigateur.
 
+- Étape 2.3 : tests unitaires du mot de passe. Expiration du jeton (4 min 59 s accepté, 5 min pile refusé, 1 h refusé) et réutilisation refusée étaient déjà couverts ; ajout de `checkPasswordChange` (règle pure : ancien mot de passe faux refusé en premier, puis règles du nouveau, puis « différent de l'ancien ») avec 6 tests écrits avant le code (vus en échec). `changePassword` utilise maintenant cette règle ; les 10 tests d'intégration du profil passent sans modification. 159 tests unitaires et 80 tests d'intégration passent.
+
 - Vérifié par l'utilisateur sur sa machine : MySQL 9.7.4 dans Docker, migrations et seed (après le correctif de la création des bases et de `bookademy_app` dans `scripts/migrate.mts`), connexion des trois comptes, et réception réelle du mail de réinitialisation via Brevo.
 
 ### Ne fonctionne pas
@@ -30,7 +32,7 @@
 - Tous les tests de l'IA ont tourné sur MySQL 8.0.46 (Docker Hub inaccessible depuis son environnement) ; l'utilisateur fait tourner l'application sur MySQL 9.7.4.
 
 ### Reste à faire
-- Grande étape 2 (mot de passe), étape finale
+- Étape finale (vérification complète, tableau de couverture, matière brute du bilan)
 
 ## Décisions
 
@@ -88,6 +90,10 @@ Choix techniques de l'étape 2.1 :
 - Réinitialisation dans une transaction avec `SELECT … FOR UPDATE` sur le jeton : deux clics simultanés ne peuvent pas l'utiliser deux fois.
 - Le mail est envoyé après la réponse (`after()` de Next) : la page répond aussi vite que l'adresse existe ou non, et une panne SMTP ne bloque pas l'utilisateur (l'erreur est écrite dans le terminal du serveur).
 - Le service ne dépend pas de l'envoi : `createPasswordResetRequest` renvoie le mail à envoyer, ce qui permet de le tester sans envoyer de vrai mail.
+
+Choix techniques de l'étape 2.3 :
+- La vérification bcrypt de l'ancien mot de passe reste côté serveur (calcul), mais la **décision** est une règle pure (`checkPasswordChange`) qui reçoit le résultat : c'est elle qui est testée unitairement, sans base de données.
+- Nouvel ordre des contrôles du changement de mot de passe : ancien mot de passe d'abord (un mot de passe actuel faux est toujours signalé en premier).
 
 Choix techniques de l'étape 2.2 :
 - Règles pures dans `src/domain/profile.ts` (`checkProfileInput`, `isEmailChange`), écrites après leurs tests unitaires.

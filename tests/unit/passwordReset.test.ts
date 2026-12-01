@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkNewPassword, checkResetTokenUsable, getResetTokenExpiry } from "@/domain/passwordReset";
+import { checkNewPassword, checkPasswordChange, checkResetTokenUsable, getResetTokenExpiry } from "@/domain/passwordReset";
 import { addMinutes, expectAccepted, expectRefused, utc } from "./helpers";
 
 const now = utc("2027-01-15T12:00");
@@ -56,5 +56,44 @@ describe("Password rules – checkNewPassword (8 to 72 bytes)", () => {
 
   it("Password: a confirmation that differs is refused", () => {
     expectRefused(checkNewPassword("password-one", "password-two"), "PASSWORD_CONFIRMATION_MISMATCH");
+  });
+});
+
+describe("Password change – checkPasswordChange (current password required)", () => {
+  const valid = {
+    currentPasswordIsCorrect: true,
+    currentPassword: "Ancien-mot-de-passe-1",
+    newPassword: "Nouveau-mot-de-passe-1",
+    confirmation: "Nouveau-mot-de-passe-1",
+  };
+
+  it("Password change: a wrong current password is refused", () => {
+    expectRefused(checkPasswordChange({ ...valid, currentPasswordIsCorrect: false }), "CURRENT_PASSWORD_INCORRECT");
+  });
+
+  it("Password change: a wrong current password is refused first, even if the new password is also invalid", () => {
+    expectRefused(
+      checkPasswordChange({ ...valid, currentPasswordIsCorrect: false, newPassword: "court", confirmation: "court" }),
+      "CURRENT_PASSWORD_INCORRECT",
+    );
+  });
+
+  it("Password change: with the correct current password and a valid new password, the change is accepted", () => {
+    expectAccepted(checkPasswordChange(valid));
+  });
+
+  it("Password change: the new password must follow the rules (8 characters minimum)", () => {
+    expectRefused(checkPasswordChange({ ...valid, newPassword: "court", confirmation: "court" }), "PASSWORD_TOO_SHORT");
+  });
+
+  it("Password change: the new password must be confirmed", () => {
+    expectRefused(checkPasswordChange({ ...valid, confirmation: "autre-chose-123" }), "PASSWORD_CONFIRMATION_MISMATCH");
+  });
+
+  it("Password change: the new password must differ from the current one", () => {
+    expectRefused(
+      checkPasswordChange({ ...valid, newPassword: valid.currentPassword, confirmation: valid.currentPassword }),
+      "PASSWORD_UNCHANGED",
+    );
   });
 });

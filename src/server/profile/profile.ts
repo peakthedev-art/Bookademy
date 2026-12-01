@@ -1,6 +1,6 @@
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { RULE_MESSAGES } from "@/domain/errors";
-import { checkNewPassword } from "@/domain/passwordReset";
+import { checkPasswordChange } from "@/domain/passwordReset";
 import { checkProfileInput, isEmailChange, normalizeEmail } from "@/domain/profile";
 import type { ProfileInput } from "@/domain/profile";
 import type { RuleErrorCode } from "@/domain/types";
@@ -74,20 +74,19 @@ export async function changePassword(
   newPassword: string,
   confirmation: string,
 ): Promise<ProfileResult> {
-  const rule = checkNewPassword(newPassword, confirmation);
-  if (!rule.ok) {
-    return failure(rule.code);
-  }
   return withTransaction(async (connection) => {
     const user = await lockUser(connection, userId);
     if (!user) {
       return USER_NOT_FOUND;
     }
-    if (!(await passwordMatches(currentPassword, user.password))) {
-      return failure("CURRENT_PASSWORD_INCORRECT");
-    }
-    if (newPassword === currentPassword) {
-      return failure("PASSWORD_UNCHANGED");
+    const rule = checkPasswordChange({
+      currentPasswordIsCorrect: await passwordMatches(currentPassword, user.password),
+      currentPassword,
+      newPassword,
+      confirmation,
+    });
+    if (!rule.ok) {
+      return failure(rule.code);
     }
     await connection.execute("UPDATE users SET password = ? WHERE id = ?", [await hashPassword(newPassword), userId]);
     return { ok: true };
