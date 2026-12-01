@@ -113,3 +113,29 @@ export function formatParisForDisplay(instant: Date): string {
   const [year, month, day] = date.split("-");
   return `${day}/${month}/${year} ${time}`;
 }
+
+export type ParisDayParts = {
+  weekday: string;
+  day: string;
+  month: string;
+  year: string;
+};
+
+const parisDayFormatter = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
+export function formatParisDay(instant: Date): ParisDayParts {
+  const parts = parisDayFormatter.formatToParts(instant);
+  const valueOf = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value.replace(".", "") ?? "";
+  return { weekday: valueOf("weekday"), day: valueOf("day"), month: valueOf("month"), year: valueOf("year") };
+}
+
+export function isSameParisDay(a: Date, b: Date): boolean {
+  return formatParis(a).date === formatParis(b).date;
+}

@@ -1,0 +1,28 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.link {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  color: #d5dce8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-ink-soft);
+  color: #fff;
+}
+
+.current {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.current:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}

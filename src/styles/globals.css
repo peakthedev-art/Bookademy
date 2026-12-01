@@ -1,19 +1,44 @@
 :root {
-  --color-background: #f7f7f9;
+  --color-ink: #172338;
+  --color-ink-soft: #2a3954;
+  --color-paper: #f2f4f7;
   --color-surface: #ffffff;
-  --color-text: #1d1d24;
-  --color-muted: #6b6b78;
-  --color-primary: #2f5bea;
-  --color-danger: #c62828;
-  --color-success: #2e7d32;
-  --color-border: #e0e0e6;
-  --radius: 8px;
+  --color-muted: #5b6880;
+  --color-border: #d8dee7;
+  --color-primary: #0f6b63;
+  --color-primary-strong: #0a4f49;
+  --color-primary-soft: #e1f0ee;
+  --color-highlight: #ffd54d;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-success: #1f7a3a;
+  --color-success-soft: #e4f3e8;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff4d6;
+
+  --color-background: var(--color-paper);
+  --color-text: var(--color-ink);
+
+  --font-family: "Avenir Next", "Avenir", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.5rem;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 16px;
   --space-4: 24px;
   --space-5: 40px;
-  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --space-6: 64px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 18px;
+
+  --shadow-raised: 0 1px 2px rgb(23 35 56 / 6%), 0 8px 24px rgb(23 35 56 / 6%);
 }
 
 *,
@@ -22,10 +47,169 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: var(--font-family);
+  font-size: var(--text-base);
+  line-height: 1.5;
   background: var(--color-background);
   color: var(--color-text);
-  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--text-xl);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--color-primary-strong);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input:not([type="checkbox"]),
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+input:not([type="checkbox"]):hover,
+select:hover {
+  border-color: #b9c3d2;
+}
+
+input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 0;
+  border-color: var(--color-ink);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-strong);
+  color: #fff;
+}
+
+.btn-quiet {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.btn-quiet:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.btn-danger {
+  border-color: #e8b4af;
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+
+.btn-danger:hover {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.btn-approve {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.btn-approve:hover {
+  background: #17602d;
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
 }

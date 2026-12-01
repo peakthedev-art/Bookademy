@@ -1,4 +1,6 @@
 import { AppHeader } from "@/components/AppHeader/AppHeader";
+import { PageHeading } from "@/components/PageHeading/PageHeading";
+import { SlotTime } from "@/components/SlotTime/SlotTime";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
 import { ACTION_LABELS } from "@/domain/labels";
 import { formatParisForDisplay, parisLocalToUtc } from "@/domain/parisTime";
@@ -62,7 +64,10 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
     <>
       <AppHeader user={user} />
       <main className={styles.main}>
-        <h1>Historique</h1>
+        <PageHeading
+          title="Historique"
+          description={`Chaque demande, validation, refus et annulation, du plus récent au plus ancien (${HISTORY_LIMIT} lignes au plus). Heures de Paris.`}
+        />
         <form method="get" className={styles.filters}>
           <label>
             <span>Ressource</span>
@@ -107,7 +112,7 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
             <input type="date" name="to" defaultValue={params.to ?? ""} />
           </label>
           <div className={styles.filterButtons}>
-            <button type="submit" className={styles.button}>
+            <button type="submit" className="btn btn-primary">
               Filtrer
             </button>
             <a href="/manager/history">Réinitialiser</a>
@@ -115,8 +120,9 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
         </form>
 
         {entries.length === 0 ? (
-          <p className={styles.muted}>Aucune ligne pour ces filtres.</p>
+          <p className={styles.empty}>Aucune ligne ne correspond à ces filtres.</p>
         ) : (
+          <div className={styles.tableCard}>
           <table className={styles.table}>
             <thead>
               <tr>
@@ -132,7 +138,7 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
             <tbody>
               {entries.map((entry) => (
                 <tr key={entry.id}>
-                  <td>{formatParisForDisplay(entry.createdAt)}</td>
+                  <td className="tabular">{formatParisForDisplay(entry.createdAt)}</td>
                   <td>{ACTION_LABELS[entry.action]}</td>
                   <td>{entry.actorName}</td>
                   <td>{entry.requesterName}</td>
@@ -141,20 +147,22 @@ export default async function ManagerHistoryPage({ searchParams }: HistoryPagePr
                     {!entry.resourceIsActive && <span className={styles.muted}> (désactivée)</span>}
                   </td>
                   <td>
-                    {formatParisForDisplay(entry.start)} → {formatParisForDisplay(entry.end)}
+                    <span className={styles.slotDate}>{formatParisForDisplay(entry.start).slice(0, 10)}</span>
+                    <SlotTime start={entry.start} end={entry.end} />
                   </td>
                   <td>
-                    {entry.oldStatus ? <StatusBadge status={entry.oldStatus} /> : "—"} →{" "}
-                    <StatusBadge status={entry.newStatus} />
+                    <span className={styles.transition}>
+                      {entry.oldStatus && <StatusBadge status={entry.oldStatus} />}
+                      {entry.oldStatus && <span aria-label="devient">›</span>}
+                      <StatusBadge status={entry.newStatus} />
+                    </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         )}
-        <p className={styles.muted}>
-          Heures en heure de Paris. Les {HISTORY_LIMIT} lignes les plus récentes sont affichées.
-        </p>
       </main>
     </>
   );

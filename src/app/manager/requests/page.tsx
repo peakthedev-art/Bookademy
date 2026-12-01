@@ -1,5 +1,7 @@
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { DecisionButtons } from "@/components/DecisionButtons/DecisionButtons";
+import { PageHeading } from "@/components/PageHeading/PageHeading";
+import { ReservationRow } from "@/components/ReservationRow/ReservationRow";
 import { ROLE_LABELS } from "@/domain/labels";
 import { formatParisForDisplay } from "@/domain/parisTime";
 import { ROLE } from "@/domain/types";
@@ -16,48 +18,30 @@ export default async function ManagerRequestsPage() {
     <>
       <AppHeader user={user} />
       <main className={styles.main}>
-        <h1>Demandes en attente</h1>
+        <PageHeading
+          title="Demandes en attente"
+          description="Les plus proches en premier. Une demande dont le début est passé ne peut plus qu'être refusée."
+        />
         {requests.length === 0 ? (
           <p className={styles.empty}>Aucune demande en attente.</p>
         ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Ressource</th>
-                <th>Demandeur</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Demandée le</th>
-                <th>Décision</th>
-              </tr>
-            </thead>
-            <tbody>
-              {requests.map((request) => {
-                const startHasPassed = request.start.getTime() <= now.getTime();
-                return (
-                  <tr key={request.id}>
-                    <td>
-                      {request.resourceName}
-                      {request.isLab && <span className={styles.tag}>TP</span>}
-                    </td>
-                    <td>
-                      {request.requesterName}
-                      <span className={styles.muted}> · {ROLE_LABELS[request.requesterRoleId]}</span>
-                    </td>
-                    <td>{formatParisForDisplay(request.start)}</td>
-                    <td>{formatParisForDisplay(request.end)}</td>
-                    <td>{formatParisForDisplay(request.createdAt)}</td>
-                    <td>
-                      {startHasPassed && <p className={styles.warning}>Début passé : refus uniquement.</p>}
-                      <DecisionButtons reservationId={request.id} canApprove={!startHasPassed} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <ul className={styles.list}>
+            {requests.map((request) => {
+              const startHasPassed = request.start.getTime() <= now.getTime();
+              return (
+                <ReservationRow
+                  key={request.id}
+                  start={request.start}
+                  end={request.end}
+                  title={request.isLab ? `${request.resourceName} (salle de TP)` : request.resourceName}
+                  details={`${request.requesterName}, ${ROLE_LABELS[request.requesterRoleId].toLowerCase()} · demandé le ${formatParisForDisplay(request.createdAt)}`}
+                  status={startHasPassed ? <span className={styles.warning}>Début passé</span> : null}
+                  actions={<DecisionButtons reservationId={request.id} canApprove={!startHasPassed} />}
+                />
+              );
+            })}
+          </ul>
         )}
-        <p className={styles.muted}>Les heures sont affichées en heure de Paris.</p>
       </main>
     </>
   );

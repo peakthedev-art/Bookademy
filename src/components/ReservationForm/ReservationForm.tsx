@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
+import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { requestReservation } from "@/server/actions/reservations";
 import type { ReservationFormState } from "@/server/actions/reservations";
 import type { BookableResource } from "@/server/reservations/queries";
@@ -52,44 +54,49 @@ export function ReservationForm({ resources }: ReservationFormProps) {
       </label>
 
       <fieldset className={styles.row}>
-        <legend>Début (heure de Paris)</legend>
-        <input
-          type="date"
-          name="startDate"
-          required
-          value={startDate}
-          onChange={(event) => handleStartDateChange(event.target.value)}
-        />
-        <input type="time" name="startTime" required step={60} />
+        <legend>Début</legend>
+        <label className={styles.subfield}>
+          <span>Date</span>
+          <input
+            type="date"
+            name="startDate"
+            required
+            value={startDate}
+            onChange={(event) => handleStartDateChange(event.target.value)}
+          />
+        </label>
+        <label className={styles.subfield}>
+          <span>Heure</span>
+          <input type="time" name="startTime" required step={60} />
+        </label>
       </fieldset>
 
       <fieldset className={styles.row}>
-        <legend>Fin (heure de Paris)</legend>
-        <input type="date" name="endDate" required value={endDate} onChange={(event) => setEndDate(event.target.value)} />
-        <input type="time" name="endTime" required step={60} />
+        <legend>Fin</legend>
+        <label className={styles.subfield}>
+          <span>Date</span>
+          <input type="date" name="endDate" required value={endDate} onChange={(event) => setEndDate(event.target.value)} />
+        </label>
+        <label className={styles.subfield}>
+          <span>Heure</span>
+          <input type="time" name="endTime" required step={60} />
+        </label>
       </fieldset>
 
-      <p className={styles.hint}>Durée : entre 5 minutes et 10 heures. Une réservation peut passer minuit.</p>
 
-      {state.error && (
-        <p className={styles.error} role="alert">
-          {state.error}
-        </p>
-      )}
-      {state.success && (
-        <p className={styles.success} role="status">
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state.error} success={state.success} />
       {state.notices.map((notice) => (
         <p key={notice} className={styles.notice}>
           {notice}
         </p>
       ))}
 
-      <button type="submit" className={styles.button} disabled={isPending}>
-        {isPending ? "Envoi…" : "Demander la réservation"}
-      </button>
+      <div className={styles.actions}>
+        <button type="submit" className="btn btn-primary" disabled={isPending}>
+          {isPending ? "Envoi…" : "Demander la réservation"}
+        </button>
+        {state.success && <Link href="/reservations">Voir mes réservations</Link>}
+      </div>
     </form>
   );
 }

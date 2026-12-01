@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { cancelMyReservation } from "@/server/actions/reservations";
 import type { CancelFormState } from "@/server/actions/reservations";
 import styles from "./CancelReservationButton.module.css";
@@ -17,14 +18,10 @@ export function CancelReservationButton({ reservationId }: CancelReservationButt
   return (
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="reservationId" value={reservationId} />
-      <button type="submit" className={styles.button} disabled={isPending}>
+      <button type="submit" className="btn btn-danger btn-small" disabled={isPending}>
         {isPending ? "Annulation…" : "Annuler"}
       </button>
-      {state.error && (
-        <p className={styles.error} role="alert">
-          {state.error}
-        </p>
-      )}
+      <FormMessage error={state.error} success={null} />
     </form>
   );
 }

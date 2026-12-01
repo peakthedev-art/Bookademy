@@ -23,7 +23,7 @@ export function RemoveResourceButton({ resourceId }: RemoveResourceButtonProps) 
         peut plus être réservée, mais ses réservations et son historique restent consultables.
       </p>
       <FormMessage error={state.error} success={state.success} />
-      <button type="submit" className={styles.button} disabled={isPending}>
+      <button type="submit" className="btn btn-danger" disabled={isPending}>
         Supprimer ou désactiver
       </button>
     </form>

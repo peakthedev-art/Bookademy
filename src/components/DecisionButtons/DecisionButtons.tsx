@@ -20,14 +20,14 @@ export function DecisionButtons({ reservationId, canApprove }: DecisionButtonsPr
     <form action={formAction} className={styles.form}>
       <input type="hidden" name="reservationId" value={reservationId} />
       <div className={styles.buttons}>
+        <button type="submit" name="decision" value="reject" className="btn btn-danger btn-small" disabled={isPending}>
+          Refuser
+        </button>
         {canApprove && (
-          <button type="submit" name="decision" value="approve" className={styles.approve} disabled={isPending}>
+          <button type="submit" name="decision" value="approve" className="btn btn-approve btn-small" disabled={isPending}>
             Valider
           </button>
         )}
-        <button type="submit" name="decision" value="reject" className={styles.reject} disabled={isPending}>
-          Refuser
-        </button>
       </div>
       <FormMessage error={state.error} success={state.success} />
     </form>

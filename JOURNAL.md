@@ -15,13 +15,14 @@
 
 - Étape 1.6 : gestionnaire. Demandes en attente (valider/refuser, R7, historique), CRUD des ressources (création, modification limitée par D16, suppression physique si jamais réservée sinon désactivation, R6), historique complet filtrable (ressource, demandeur, action, période). Le rôle gestionnaire est revérifié dans chaque service, pas seulement sur la page. 127 tests unitaires (+11) et 55 tests d'intégration (+21) passent ; parcours testé dans un navigateur.
 
+- Étape 1.7 : refonte visuelle complète (charte « emploi du temps » : en-tête bleu nuit, créneaux horaires surlignés en jaune, bloc date, indicateur de quota), page de connexion avec un emploi du temps illustré, page 403, page d'erreur quand la base est injoignable, bouton « Annuler » remplacé par une explication quand il reste moins de 24 h, scénario de test manuel `SCENARIO_TEST.md` (chaque message d'erreur). 129 tests unitaires et 55 tests d'intégration passent ; pages vérifiées par captures d'écran (bureau et mobile).
+
 ### Ne fonctionne pas
 - Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
-- Quand MySQL est injoignable, la page /login plante (écran d'erreur Next) au lieu d'afficher un message lisible. À corriger à l'étape 1.7.
+- En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
 - Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
 
 ### Reste à faire
-- 1.7 Interface
 - 1.8 Bonus export CSV
 - Grande étape 2 (mot de passe), étape finale
 
@@ -62,6 +63,15 @@ Décisions de l'étape 1.4 :
 | D13 | Base de test recréée une fois par lancement des tests d'intégration (DROP + CREATE + migrations), chaque test crée ses propres données | Les triggers interdisent de vider `reservation_events` ; rapide |
 | D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
 | D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
+
+Choix techniques de l'étape 1.7 :
+- Charte : bleu nuit `#172338` (texte, en-tête), fond gris-bleu froid `#F2F4F7`, vert sarcelle `#0F6B63` pour les actions, jaune surligneur `#FFD54D` réservé aux créneaux horaires (l'élément marquant) et au focus clavier. Police système Avenir Next sur Mac (aucun téléchargement, aucune dépendance), chiffres tabulaires pour les heures.
+- Composants partagés : `SlotTime` (créneau surligné, « fin le … » si on passe minuit), `DateBlock`, `ReservationRow` (utilisé par l'étudiant/enseignant et par le gestionnaire), `PageHeading`, `NavLinks` (lien actif), `FormMessage`. Classes globales de boutons `.btn`, `.btn-primary`, `.btn-quiet`, `.btn-danger`, `.btn-approve`, `.btn-small` dans `globals.css`.
+- « Mes réservations » : séparées en « À venir » et « Terminées, refusées ou annulées », avec un indicateur « x sur quota ». Le bouton « Annuler » n'apparaît que si `checkCanCancel` l'autorise ; sinon, à moins de 24 h, une phrase l'explique (le serveur revérifie toujours).
+- Page « Réserver » : rappel des règles adapté au rôle (quota, salles de TP, durée, validation, 24 h).
+- `src/app/error.tsx` : page d'erreur lisible (base injoignable) avec bouton « Réessayer ».
+- Ajout de `formatParisDay` et `isSameParisDay` (domaine, avec tests unitaires).
+- Accessibilité : focus clavier visible (contour jaune), cibles de 44 px, `aria-current` sur le lien actif, mouvements réduits respectés, mise en page testée à 390 px de large.
 
 Décisions de l'étape 1.6 :
 
@@ -122,6 +132,7 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 1.7 | Sur la page Ressources, une cellule de tableau en `display: flex` décalait la bordure de la première ligne (vu sur capture d'écran) | Les étiquettes sont placées dans un `div` à l'intérieur de la cellule |
 | 1.6 | Après une désactivation, le bloc « Supprimer » disparaissait avec son message de confirmation : l'utilisateur ne voyait aucun retour (repéré par l'IA pendant son test navigateur) | Redirection vers la liste des ressources avec un message, comme pour la suppression |
 | 1.5 | Le premier correctif (script rendu non exécutable, mode 644) n'a pas suffi : l'image MySQL 9.7 affichait toujours « bad interpreter: Permission denied » sur le script monté depuis le Mac. L'IA avait affirmé la cause sans pouvoir la vérifier sur l'image réelle. | Suppression du script d'init Docker : `scripts/migrate.mts` crée maintenant les bases et `bookademy_app` (CREATE IF NOT EXISTS + ALTER USER + GRANT) avec les valeurs de `.env`. Testé sur une base vierge, puis avec un mot de passe désynchronisé (resynchronisé), puis connexion des 3 comptes dans un navigateur. |
 | 1.2 → 1.5 | Vraie cause de « Access denied » puis de « ECONNREFUSED » : le script `db/docker/01_create_databases_and_app_user.sh` avait été rendu exécutable par l'IA. L'image MySQL tente alors de l'exécuter depuis le dossier monté et échoue (« /bin/bash: bad interpreter: Permission denied ») : ni bases ni `bookademy_app` créés, puis MySQL ne redémarre plus sur le volume à moitié initialisé. L'IA n'avait testé le script qu'en le lançant à la main avec `bash`, jamais via l'entrypoint de l'image Docker. | Script rendu non exécutable (mode 644, l'image le lit avec son propre bash) et `set -euo pipefail` retiré (il aurait modifié le shell de l'entrypoint) ; volume Docker recréé par l'utilisateur. |

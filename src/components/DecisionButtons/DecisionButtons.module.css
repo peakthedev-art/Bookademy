@@ -1,36 +1,12 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  align-items: flex-end;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
 }
 
 .buttons {
   display: flex;
   gap: var(--space-2);
-}
-
-.approve,
-.reject {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius);
-  font: inherit;
-  cursor: pointer;
-}
-
-.approve {
-  border: none;
-  background: var(--color-success);
-  color: #fff;
-}
-
-.reject {
-  border: 1px solid var(--color-danger);
-  background: transparent;
-  color: var(--color-danger);
-}
-
-.approve:disabled,
-.reject:disabled {
-  opacity: 0.6;
-  cursor: wait;
 }

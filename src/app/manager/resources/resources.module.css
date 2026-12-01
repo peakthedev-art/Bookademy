@@ -1,34 +1,114 @@
 .main {
-  max-width: 1000px;
+  max-width: 1160px;
   margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.flash {
+  margin-bottom: var(--space-4);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.tableCard,
+.formCard {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.tableCard {
+  overflow-x: auto;
+}
+
+.formCard {
   padding: var(--space-4);
+}
+
+.formCard h2 {
+  margin-bottom: var(--space-3);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-surface);
 }
 
-.table th,
-.table td {
-  padding: var(--space-2) var(--space-3);
+.table th {
+  padding: var(--space-3);
   border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
   text-align: left;
 }
 
-.inactive {
+.table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.name {
+  font-weight: 700;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.none {
   color: var(--color-muted);
-  font-style: italic;
+  font-size: var(--text-sm);
 }
 
-.section {
-  margin-top: var(--space-5);
+.edit {
+  text-align: right;
 }
 
-.success {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: #e6f4ea;
-  color: var(--color-success);
+.inactive td {
+  color: var(--color-muted);
+}
+
+.off {
+  margin-left: var(--space-2);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e9ecf1;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
 }

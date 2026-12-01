@@ -1,0 +1,25 @@
+.block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  min-height: 84px;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-ink);
+  color: #fff;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.weekday,
+.month {
+  font-size: 0.8rem;
+  color: #c4cddc;
+}
+
+.day {
+  font-size: 1.9rem;
+  font-weight: 800;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatParis, formatParisForDisplay, parisLocalToUtc } from "@/domain/parisTime";
+import { formatParis, formatParisDay, formatParisForDisplay, isSameParisDay, parisLocalToUtc } from "@/domain/parisTime";
 import { utc } from "./helpers";
 
 describe("Time zone – parisLocalToUtc: normal days", () => {
@@ -96,5 +96,16 @@ describe("Time zone – formatParis", () => {
 describe("Time zone – formatParisForDisplay", () => {
   it("Display: an instant is shown as DD/MM/YYYY HH:MM in Paris time", () => {
     expect(formatParisForDisplay(utc("2027-07-15T08:05"))).toBe("15/07/2027 10:05");
+  });
+});
+
+describe("Time zone – formatParisDay and isSameParisDay", () => {
+  it("Display: 23:30 UTC on 14 January is Friday 15 January in Paris", () => {
+    expect(formatParisDay(utc("2027-01-14T23:30"))).toEqual({ weekday: "ven", day: "15", month: "janv", year: "2027" });
+  });
+
+  it("Display: a reservation from 23:00 to 01:00 Paris spans two Paris days", () => {
+    expect(isSameParisDay(utc("2027-01-15T22:00"), utc("2027-01-16T00:00"))).toBe(false);
+    expect(isSameParisDay(utc("2027-01-15T08:00"), utc("2027-01-15T09:00"))).toBe(true);
   });
 });

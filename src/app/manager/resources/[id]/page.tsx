@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
+import { PageHeading } from "@/components/PageHeading/PageHeading";
 import { RemoveResourceButton } from "@/components/RemoveResourceButton/RemoveResourceButton";
 import { ResourceForm } from "@/components/ResourceForm/ResourceForm";
 import { ROLE } from "@/domain/types";
@@ -27,29 +28,42 @@ export default async function ManagerResourcePage({ params }: ResourcePageProps)
     <>
       <AppHeader user={user} />
       <main className={styles.main}>
-        <Link href="/manager/resources">← Ressources</Link>
-        <h1>
-          {resource.name}
-          {!resource.isActive && <span className={styles.inactive}> (désactivée)</span>}
-        </h1>
-        <ResourceForm
-          resourceId={resource.id}
-          initialValues={{
-            name: resource.name,
-            type: resource.type,
-            isLab: resource.isLab,
-            requiresValidation: resource.requiresValidation,
-          }}
+        <Link href="/manager/resources" className={styles.back}>
+          Retour aux ressources
+        </Link>
+        <PageHeading
+          title={resource.name}
+          description={
+            resource.isActive
+              ? "Si la ressource a des réservations actives, seul son nom peut être modifié."
+              : "Cette ressource est désactivée : elle ne peut plus être réservée."
+          }
+          action={
+            <Link href={`/manager/history?resourceId=${resource.id}`} className="btn btn-quiet">
+              Voir son historique
+            </Link>
+          }
         />
-        {resource.isActive && (
-          <section className={styles.section}>
-            <h2>Supprimer</h2>
-            <RemoveResourceButton resourceId={resource.id} />
+        <div className={styles.layout}>
+          <section className={styles.card} aria-labelledby="edit-title">
+            <h2 id="edit-title">Modifier</h2>
+            <ResourceForm
+              resourceId={resource.id}
+              initialValues={{
+                name: resource.name,
+                type: resource.type,
+                isLab: resource.isLab,
+                requiresValidation: resource.requiresValidation,
+              }}
+            />
           </section>
-        )}
-        <p className={styles.link}>
-          <Link href={`/manager/history?resourceId=${resource.id}`}>Voir l&apos;historique de cette ressource</Link>
-        </p>
+          {resource.isActive && (
+            <section className={`${styles.card} ${styles.danger}`} aria-labelledby="remove-title">
+              <h2 id="remove-title">Retirer la ressource</h2>
+              <RemoveResourceButton resourceId={resource.id} />
+            </section>
+          )}
+        </div>
       </main>
     </>
   );

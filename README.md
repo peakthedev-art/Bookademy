@@ -122,4 +122,6 @@ tests/unit/         tests Vitest des fonctions pures
 tests/integration/  tests Vitest contre la base MySQL de test (Docker)
 ```
 
+Scénario de test manuel (chaque message d'erreur) : `SCENARIO_TEST.md`.
+
 Documentation complémentaire : `CLAUDE.md` (contexte complet pour un agent) et `JOURNAL.md` (suivi, décisions, erreurs corrigées).

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormMessage } from "@/components/FormMessage/FormMessage";
 import { login } from "@/server/actions/auth";
 import type { LoginFormState } from "@/server/actions/auth";
 import styles from "./LoginForm.module.css";
@@ -20,12 +21,8 @@ export function LoginForm() {
         <span>Mot de passe</span>
         <input type="password" name="password" autoComplete="current-password" required maxLength={72} />
       </label>
-      {state.error && (
-        <p className={styles.error} role="alert">
-          {state.error}
-        </p>
-      )}
-      <button type="submit" className={styles.button} disabled={isPending}>
+      <FormMessage error={state.error} success={null} />
+      <button type="submit" className="btn btn-primary" disabled={isPending}>
         {isPending ? "Connexion…" : "Se connecter"}
       </button>
     </form>

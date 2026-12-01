@@ -1,0 +1,148 @@
+# Scénario de test manuel — Bookademy
+
+Objectif : déclencher **chaque message d'erreur** de l'application au moins une fois, à la main, avec les comptes du seed.
+Coche chaque case quand le message attendu s'affiche exactement.
+
+## Préparation
+
+```bash
+cd "/Users/peak/Projets/Projet cours/Bookademy"
+docker compose down -v            # ⚠️ repart d'une base vide (données de test uniquement)
+docker compose up -d --wait db
+npm run db:seed
+npm run dev
+```
+
+Comptes :
+
+| Rôle | E-mail | Mot de passe |
+|---|---|---|
+| Étudiant (Léa Martin) | etudiant@bookademy.test | Etudiant123! |
+| Enseignant (Paul Durand) | enseignant@bookademy.test | Enseignant123! |
+| Gestionnaire (Claire Bernard) | gestionnaire@bookademy.test | Gestionnaire123! |
+
+Notations : **J** = aujourd'hui, **J+3** = dans 3 jours, etc. Toutes les heures sont celles de Paris.
+Pour les étapes « DevTools » : clic droit sur le champ → *Inspecter*, puis double-clic sur l'attribut HTML à modifier. Ces étapes montrent que le serveur revérifie tout, même quand le navigateur est contourné.
+
+## A. Connexion
+
+- [ ] **A1. Mot de passe faux.** E-mail `etudiant@bookademy.test`, mot de passe `faux`.
+  Attendu : « E-mail ou mot de passe incorrect. »
+- [ ] **A2. E-mail inconnu.** E-mail `personne@bookademy.test`, mot de passe `Etudiant123!`.
+  Attendu : **exactement le même** message qu'en A1.
+- [ ] **A3. Champs vides (DevTools).** Supprimer l'attribut `required` des deux champs, laisser vides, cliquer « Se connecter ».
+  Attendu : « Veuillez saisir votre e-mail et votre mot de passe. »
+
+## B. Accès selon le rôle
+
+- [ ] **B1.** Connecté en **étudiant**, taper l'URL `http://localhost:3000/manager/requests`.
+  Attendu : page « 403 — Cette page n'est pas accessible avec votre rôle ».
+- [ ] **B2.** Connecté en **gestionnaire**, taper `http://localhost:3000/reservations/new`.
+  Attendu : la même page 403 (un gestionnaire ne réserve pas).
+- [ ] **B3.** Se déconnecter, puis taper `http://localhost:3000/reservations`.
+  Attendu : retour à la page de connexion.
+
+## C. Demande de réservation (en étudiant)
+
+Se connecter en **étudiant**, menu « Réserver ».
+
+- [ ] **C0.** Ouvrir la liste « Ressource ».
+  Attendu : **aucune** salle de TP n'est proposée (R6).
+- [ ] **C1. Ressource non choisie (DevTools).** Supprimer `required` du menu « Ressource », remplir le reste, envoyer.
+  Attendu : « Veuillez choisir une ressource. »
+- [ ] **C2. Salle de TP forcée (DevTools).** Dans le menu « Ressource », remplacer la `value` d'une option par `3` (Salle TP Informatique), la choisir, J+3 10:00 → 11:00.
+  Attendu : « Seuls les enseignants peuvent réserver une salle de TP. »
+- [ ] **C3. Début dans le passé.** Salle A101, date **J**, heure de début = il y a une heure, fin = dans une heure.
+  Attendu : « Le début de la réservation doit être dans le futur. »
+- [ ] **C4. Durée nulle.** Salle A101, J+3, 10:00 → 10:00.
+  Attendu : « L'heure de fin doit être après l'heure de début. »
+- [ ] **C5. Fin avant le début.** Salle A101, J+3, 11:00 → 10:00.
+  Attendu : même message qu'en C4.
+- [ ] **C6. Trop court.** Salle A101, J+3, 10:00 → 10:04.
+  Attendu : « Une réservation doit durer au moins 5 minutes. »
+- [ ] **C7. Trop long.** Salle A101, J+3, 08:00 → 18:01.
+  Attendu : « Une réservation ne peut pas durer plus de 10 heures. »
+- [ ] **C8. Heure qui n'existe pas.** Vidéoprojecteur 1, **28/03/2027**, 02:30 → 04:00.
+  Attendu : « Début : Cette heure n'existe pas à Paris ce jour-là (passage à l'heure d'été) : choisissez une autre heure. »
+- [ ] **C9. Heure en double.** Vidéoprojecteur 1, **31/10/2027**, 02:30 → 04:00.
+  Attendu : « Réservation enregistrée (statut : Validée). » **et** le message orange « L'heure de début (02:30) existe deux fois cette nuit-là … la première, en heure d'été, a été retenue. »
+- [ ] **C10. Réservation valide.** Salle A101, J+3, 10:00 → 11:00.
+  Attendu : « Réservation enregistrée (statut : Validée). »
+- [ ] **C11. Quota atteint.** (C9 et C10 font déjà 2 réservations actives.) Salle B202, J+4, 10:00 → 11:00.
+  Attendu : « Vous avez atteint votre nombre maximum de réservations actives. »
+  Dans « Mes réservations », l'indicateur affiche « 2 sur 2 ».
+- [ ] **C12. Même utilisateur, même créneau.** Dans « Mes réservations », annuler la réservation du Vidéoprojecteur (C9). Puis réserver Vidéoprojecteur 1, J+3, 10:30 → 11:30.
+  Attendu : « Vous avez déjà une réservation sur ce créneau. » (chevauche C10, sur une autre ressource)
+- [ ] **C13. Passage de minuit.** Vidéoprojecteur 1, J+5 23:00 → J+6 01:00 (changer la date de fin).
+  Attendu : enregistrée ; dans « Mes réservations », la ligne indique « fin le … » le lendemain.
+
+## D. Conflit entre deux utilisateurs
+
+- [ ] **D1.** Se connecter en **enseignant**. Réserver Salle A101, J+3, 10:30 → 11:30 (la Salle A101 est prise de 10:00 à 11:00 par l'étudiant, C10).
+  Attendu : « Cette ressource est déjà réservée sur ce créneau. »
+- [ ] **D2. 10h/10h.** Enseignant : Salle A101, J+3, 11:00 → 12:00.
+  Attendu : enregistrée (une fin à 11:00 et un début à 11:00 ne se chevauchent pas).
+- [ ] **D3. Salle de TP pour un enseignant.** Enseignant : Salle TP Informatique, J+3, 14:00 → 16:00.
+  Attendu : « Réservation enregistrée (statut : En attente). Elle doit maintenant être validée par un gestionnaire. »
+
+## E. Annulation
+
+- [ ] **E1. Moins de 24 h avant.** Enseignant : réserver Vidéoprojecteur 1, **J**, de « maintenant + 2 h » à « maintenant + 3 h ».
+  Attendu dans « Mes réservations » : pas de bouton « Annuler » pour cette ligne, mais « Annulation impossible à moins de 24 h du début. »
+- [ ] **E2. Déjà annulée (deux onglets).** Ouvrir « Mes réservations » dans **deux onglets**. Dans l'onglet 1, cliquer « Annuler » sur la réservation D2. Dans l'onglet 2 (pas rechargé), cliquer « Annuler » sur la même ligne.
+  Attendu dans l'onglet 2 : « Seule une réservation en attente ou validée peut être annulée. »
+
+## F. Gestionnaire — demandes
+
+Se connecter en **gestionnaire**, menu « Demandes ».
+
+- [ ] **F1.** La demande D3 (Salle TP Informatique) est listée. Cliquer « Valider ».
+  Attendu : elle disparaît de la liste ; côté enseignant elle passe « Validée ».
+- [ ] **F2. Déjà décidée (deux onglets).** Enseignant : demander Salle B202, J+6, 10:00 → 11:00 (« En attente »). Gestionnaire : ouvrir « Demandes » dans deux onglets ; onglet 1 « Refuser » ; onglet 2 (pas rechargé) « Valider ».
+  Attendu dans l'onglet 2 : « Seule une demande en attente peut être validée ou refusée. »
+- [ ] **F3. Début passé.** Enseignant : demander Caméra 4K, J, de « maintenant + 6 min » à « maintenant + 30 min ». Gestionnaire : ouvrir « Demandes » **avant** l'heure de début et garder l'onglet ouvert sans recharger. Attendre que l'heure de début soit passée, puis cliquer « Valider ».
+  Attendu : « Le début de cette demande est passé : elle peut seulement être refusée. »
+  Recharger la page : la ligne affiche « Début passé » et seul « Refuser » reste. Cliquer « Refuser » : accepté.
+
+## G. Gestionnaire — ressources
+
+Menu « Ressources ».
+
+- [ ] **G1. Nom vide.** Nom = trois espaces, créer.
+  Attendu : « Le nom de la ressource est obligatoire (100 caractères maximum). »
+- [ ] **G2. Matériel « salle de TP ».** Nom `Micro`, type Matériel, cocher « Salle de TP », créer.
+  Attendu : « Seule une salle peut être une salle de TP, pas un matériel. »
+- [ ] **G3. Nom déjà pris.** Nom `Salle A101`, type Salle, créer.
+  Attendu : « Une ressource porte déjà ce nom. »
+- [ ] **G4. Modifier une ressource réservée (D16).** Ouvrir Salle A101 (réservations actives), cocher « Salle de TP », enregistrer.
+  Attendu : « Cette ressource a des réservations actives : seul son nom peut être modifié … »
+  Puis décocher, renommer en `Salle A101 bis`, enregistrer : « Ressource modifiée. »
+- [ ] **G5. Supprimer une ressource jamais réservée.** Créer `Salle Test`, l'ouvrir, « Supprimer ou désactiver ».
+  Attendu : « Ressource supprimée : elle n'avait jamais été réservée. » et elle n'est plus dans la liste.
+- [ ] **G6. Supprimer une ressource réservée.** Ouvrir `Salle A101 bis`, « Supprimer ou désactiver ».
+  Attendu : « Ressource désactivée : … » ; elle reste dans la liste avec « désactivée ».
+- [ ] **G7. Ressource désactivée pendant qu'on réserve.** Enseignant : ouvrir « Réserver » et choisir Salle B202, **sans envoyer**. Gestionnaire (autre navigateur ou fenêtre privée) : désactiver Salle B202. Enseignant : envoyer (J+7, 10:00 → 11:00).
+  Attendu : « Cette ressource est désactivée et ne peut plus être réservée. »
+
+## H. Historique
+
+- [ ] **H1.** Menu « Historique » : toutes les actions des sections C à G apparaissent (demandes, validation, refus, annulations), y compris sur `Salle A101 bis` (désactivée).
+- [ ] **H2.** Filtrer Action = « Refus » : seule la ligne de F2 et celle de F3 apparaissent.
+
+## I. Base de données arrêtée
+
+- [ ] **I1.** `docker compose stop db`, puis essayer de se connecter.
+  Attendu : page « Le service ne répond pas » avec la commande à lancer.
+  En mode `npm run dev`, Next.js affiche **par-dessus** son panneau d'erreur de développement : le fermer (croix ou Échap) pour voir la page. En production (`npm run build && npm start`), seule la page s'affiche.
+  Relancer `docker compose start db`, cliquer « Réessayer ».
+
+## Messages non déclenchables depuis l'interface
+
+Ces messages existent comme filet de sécurité côté serveur ; l'interface empêche d'y arriver. Ils sont couverts par les tests automatiques :
+
+| Message | Pourquoi l'interface l'empêche | Test |
+|---|---|---|
+| « Les heures doivent être en minutes entières » | Le champ heure n'accepte que HH:MM ; une heure avec secondes est refusée plus tôt (« L'heure est invalide ») | `timeRange.test.ts` (C1 whole minutes) |
+| « Vous ne pouvez annuler que vos propres réservations. » | Seules ses propres réservations sont affichées | `reservations.test.ts` (R4 NOT_OWNER) |
+| « Un gestionnaire ne peut pas faire de réservation. » | Les pages de réservation renvoient le gestionnaire en 403 (B2) | `reservations.test.ts`, `access.test.ts` |
+| « Seul un gestionnaire peut faire cette action. » | Les pages gestionnaire renvoient les autres rôles en 403 (B1) | `manager.test.ts` (Roles) |

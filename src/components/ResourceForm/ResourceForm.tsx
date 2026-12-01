@@ -44,7 +44,7 @@ export function ResourceForm({ resourceId, initialValues }: ResourceFormProps) {
         <span>Validation requise par un gestionnaire</span>
       </label>
       <FormMessage error={state.error} success={state.success} />
-      <button type="submit" className={styles.button} disabled={isPending}>
+      <button type="submit" className="btn btn-primary" disabled={isPending}>
         {isEdit ? "Enregistrer" : "Créer la ressource"}
       </button>
     </form>

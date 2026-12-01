@@ -1,62 +1,120 @@
 import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { CancelReservationButton } from "@/components/CancelReservationButton/CancelReservationButton";
+import { PageHeading } from "@/components/PageHeading/PageHeading";
+import { ReservationRow } from "@/components/ReservationRow/ReservationRow";
 import { StatusBadge } from "@/components/StatusBadge/StatusBadge";
-import { formatParisForDisplay } from "@/domain/parisTime";
+import { checkCanCancel } from "@/domain/cancellation";
+import { RESOURCE_TYPE_LABELS } from "@/domain/labels";
+import { getQuota, isActive } from "@/domain/quota";
 import { ROLE } from "@/domain/types";
 import { requireRole } from "@/server/auth/currentUser";
 import { listMyReservations } from "@/server/reservations/queries";
 import type { MyReservation } from "@/server/reservations/queries";
 import styles from "./reservations.module.css";
 
-function canBeCancelled(reservation: MyReservation): boolean {
-  return reservation.status === "pending" || reservation.status === "approved";
+function describe(reservation: MyReservation): string {
+  const type = RESOURCE_TYPE_LABELS[reservation.resourceType];
+  return reservation.resourceIsLab ? `${type} · salle de TP` : type;
+}
+
+function CancelArea({ reservation, now }: { reservation: MyReservation; now: Date }) {
+  const rule = checkCanCancel(
+    { userId: reservation.userId, status: reservation.status, start: reservation.start },
+    reservation.userId,
+    now,
+  );
+  if (rule.ok) {
+    return <CancelReservationButton reservationId={reservation.id} />;
+  }
+  if (rule.code === "CANCELLATION_TOO_LATE") {
+    return <p className={styles.note}>Annulation impossible à moins de 24 h du début.</p>;
+  }
+  return null;
 }
 
 export default async function ReservationsPage() {
   const user = await requireRole(ROLE.STUDENT, ROLE.TEACHER);
   const reservations = await listMyReservations(user.id);
+  const now = new Date();
+
+  const upcoming = reservations
+    .filter((reservation) => isActive(reservation, now))
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const past = reservations.filter((reservation) => !isActive(reservation, now));
+  const quota = getQuota(user.roleId);
 
   return (
     <>
       <AppHeader user={user} />
       <main className={styles.main}>
-        <div className={styles.titleRow}>
-          <h1>Mes réservations</h1>
-          <Link href="/reservations/new" className={styles.newLink}>
-            Nouvelle réservation
-          </Link>
+        <PageHeading
+          title="Mes réservations"
+          description="Heures de Paris. Une réservation peut être annulée jusqu'à 24 h avant son début."
+          action={
+            <Link href="/reservations/new" className="btn btn-primary">
+              Réserver un créneau
+            </Link>
+          }
+        />
+
+        <div className={styles.quota}>
+          <div className={styles.quotaBar} aria-hidden="true">
+            {Array.from({ length: quota }, (_, index) => (
+              <span key={index} className={index < upcoming.length ? styles.quotaUsed : styles.quotaFree} />
+            ))}
+          </div>
+          <p className={styles.quotaText}>
+            <strong className="tabular">
+              {Math.min(upcoming.length, quota)} sur {quota}
+            </strong>{" "}
+            réservations actives utilisées
+            {upcoming.length >= quota && " : annulez-en une ou attendez qu'elle soit passée pour en demander une autre."}
+          </p>
         </div>
 
-        {reservations.length === 0 ? (
-          <p className={styles.empty}>Vous n&apos;avez encore aucune réservation.</p>
-        ) : (
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>Ressource</th>
-                <th>Début</th>
-                <th>Fin</th>
-                <th>Statut</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservations.map((reservation) => (
-                <tr key={reservation.id}>
-                  <td>{reservation.resourceName}</td>
-                  <td>{formatParisForDisplay(reservation.start)}</td>
-                  <td>{formatParisForDisplay(reservation.end)}</td>
-                  <td>
-                    <StatusBadge status={reservation.status} />
-                  </td>
-                  <td>{canBeCancelled(reservation) && <CancelReservationButton reservationId={reservation.id} />}</td>
-                </tr>
+        <section className={styles.section} aria-labelledby="upcoming-title">
+          <h2 id="upcoming-title">À venir</h2>
+          {upcoming.length === 0 ? (
+            <div className={styles.empty}>
+              <p>Aucune réservation à venir.</p>
+              <Link href="/reservations/new">Réserver une salle ou du matériel</Link>
+            </div>
+          ) : (
+            <ul className={styles.list}>
+              {upcoming.map((reservation) => (
+                <ReservationRow
+                  key={reservation.id}
+                  start={reservation.start}
+                  end={reservation.end}
+                  title={reservation.resourceName}
+                  details={describe(reservation)}
+                  status={<StatusBadge status={reservation.status} />}
+                  actions={<CancelArea reservation={reservation} now={now} />}
+                />
               ))}
-            </tbody>
-          </table>
+            </ul>
+          )}
+        </section>
+
+        {past.length > 0 && (
+          <section className={styles.section} aria-labelledby="past-title">
+            <h2 id="past-title">Terminées, refusées ou annulées</h2>
+            <ul className={styles.list}>
+              {past.map((reservation) => (
+                <ReservationRow
+                  key={reservation.id}
+                  start={reservation.start}
+                  end={reservation.end}
+                  title={reservation.resourceName}
+                  details={describe(reservation)}
+                  status={<StatusBadge status={reservation.status} />}
+                  muted
+                />
+              ))}
+            </ul>
+          </section>
         )}
-        <p className={styles.hint}>Les heures sont affichées en heure de Paris. Annulation possible jusqu&apos;à 24 h avant le début.</p>
       </main>
     </>
   );
