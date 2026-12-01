@@ -11,11 +11,14 @@
 
 - Étape 1.4 : authentification. Connexion (e-mail + mot de passe bcrypt), session en BDD (jeton haché SHA-256, 8h), cookie httpOnly, déconnexion, protection des pages par rôle, rôle relu en BDD à chaque requête. 16 tests d'intégration passent ; vérification HTTP manuelle de l'IA (`next start` + curl) : sans cookie → /login, étudiant sur page gestionnaire → /forbidden, gestionnaire sur /reservations → /forbidden, session expirée → /login.
 
+- Étape 1.5 : réservations. Demande (transaction READ COMMITTED, verrous `FOR UPDATE` utilisateur puis ressource, R1/R2/R3/R6/C1/C2/C3, ligne d'historique), liste « Mes réservations », annulation (R4 + historique). 34 tests d'intégration passent (dont les 5 imposés). Preuve que les verrous comptent : sans `FOR UPDATE`, les 3 tests de concurrence échouent. Parcours complet testé par l'IA dans un vrai navigateur (Chrome piloté par script) : connexion, refus de page, demande, conflits, durée trop courte, heure inexistante, heure en double, annulation, déconnexion.
+
 ### Ne fonctionne pas
+- Chez l'utilisateur, la connexion échouait (« Access denied », puis « ECONNREFUSED ») : le script d'initialisation Docker ne s'exécutait pas (voir « Erreurs de l'IA »). Script supprimé, création des bases et du compte déplacée dans `scripts/migrate.mts` ; à confirmer chez l'utilisateur.
+- Quand MySQL est injoignable, la page /login plante (écran d'erreur Next) au lieu d'afficher un message lisible. À corriger à l'étape 1.7.
 - Non vérifié par l'IA : `docker compose up` avec l'image MySQL 9.7.4 (Docker Hub inaccessible depuis l'environnement de l'IA). À vérifier par l'utilisateur.
 
 ### Reste à faire
-- 1.5 Réservations
 - 1.6 Gestionnaire
 - 1.7 Interface
 - 1.8 Bonus export CSV
@@ -59,6 +62,15 @@ Décisions de l'étape 1.4 :
 | D14 | Logique d'auth dans une couche service testable (`src/server/auth/`) ; Server Actions et pages = fines enveloppes autour du cookie | `next/headers` ne fonctionne que dans une requête Next, pas dans Vitest |
 | D15 | `npm test` = tests unitaires seulement ; `npm run test:integration` à part | `npm test` doit marcher sans Docker |
 
+Choix techniques de l'étape 1.5 :
+- Service `createReservation` : contrôles purs d'abord (C1, C2) sans toucher la base, puis transaction : verrou utilisateur, verrou ressource, lecture des réservations actives de l'utilisateur et des chevauchements de la ressource, application des règles du domaine, insertion + historique. Une règle refusée → rollback, rien n'est écrit.
+- Ordre des contrôles : R6 (droit de réserver), R3 (quota), C3 (créneau de l'utilisateur), R1 (créneau de la ressource).
+- `withTransaction()` (src/server/transaction.ts) : READ COMMITTED + commit/rollback/release au même endroit.
+- Formulaire : date et heure de début, date et heure de fin (une réservation peut passer minuit) ; la date de fin suit la date de début tant qu'on ne la change pas. Message d'information si une heure existe deux fois.
+- Liste des ressources filtrée selon le rôle (pas de salles de TP pour un étudiant), mais le serveur revérifie quand même (R6).
+- Ajout de `formatParisForDisplay` (JJ/MM/AAAA HH:MM) avec son test unitaire.
+- Script d'initialisation Docker supprimé : Docker ne crée plus que `root`, et `scripts/migrate.mts` crée/resynchronise les bases et `bookademy_app` à chaque lancement (noms vérifiés : lettres, chiffres, `_` uniquement).
+
 Choix techniques de l'étape 1.4 :
 - Pool mysql2 unique, gardé dans `globalThis` pour ne pas recréer des connexions à chaque rechargement en développement.
 - Jeton : 32 octets aléatoires (`randomBytes`), en base64url dans le cookie, SHA-256 en base. Cookie `bookademy_session` : httpOnly, SameSite=Lax, Secure en production, expiration = celle de la session.
@@ -94,6 +106,9 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 1.5 | Le premier correctif (script rendu non exécutable, mode 644) n'a pas suffi : l'image MySQL 9.7 affichait toujours « bad interpreter: Permission denied » sur le script monté depuis le Mac. L'IA avait affirmé la cause sans pouvoir la vérifier sur l'image réelle. | Suppression du script d'init Docker : `scripts/migrate.mts` crée maintenant les bases et `bookademy_app` (CREATE IF NOT EXISTS + ALTER USER + GRANT) avec les valeurs de `.env`. Testé sur une base vierge, puis avec un mot de passe désynchronisé (resynchronisé), puis connexion des 3 comptes dans un navigateur. |
+| 1.2 → 1.5 | Vraie cause de « Access denied » puis de « ECONNREFUSED » : le script `db/docker/01_create_databases_and_app_user.sh` avait été rendu exécutable par l'IA. L'image MySQL tente alors de l'exécuter depuis le dossier monté et échoue (« /bin/bash: bad interpreter: Permission denied ») : ni bases ni `bookademy_app` créés, puis MySQL ne redémarre plus sur le volume à moitié initialisé. L'IA n'avait testé le script qu'en le lançant à la main avec `bash`, jamais via l'entrypoint de l'image Docker. | Script rendu non exécutable (mode 644, l'image le lit avec son propre bash) et `set -euo pipefail` retiré (il aurait modifié le shell de l'entrypoint) ; volume Docker recréé par l'utilisateur. |
+| 1.4 | « Access denied » à la connexion chez l'utilisateur pour tous les comptes : l'IA n'avait testé qu'avec sa propre base, sans prévoir le cas d'un compte `bookademy_app` absent ou désynchronisé, ni de procédure de dépannage | Script d'init rendu rejouable (`ALTER USER`) + section « Dépannage » dans le README (à confirmer par l'utilisateur) |
 | 1.4 | Le garde-fou des tests d'intégration bloquait les tests : `DB_NAME` était déjà remplacé par la base de test quand le fichier de setup se relançait dans le worker Vitest | Chargement de l'environnement de test rendu idempotent (indicateur `BOOKADEMY_TEST_ENV_LOADED`) |
 | 1.2 | Le compte rendu donnait des commandes de vérification mais oubliait les commandes pour faire tourner l'app (ex. démarrage de Docker), l'utilisateur a dû deviner | Chaque fin d'étape contient désormais une section « Commandes à taper » complète, dans l'ordre |
 | 1.2 | Première version du script de migration : connexion refusée par mysql2 (« caching_sha2_password … RSA public key … disabled by default ») | Ajout de `allowPublicKeyRetrieval` limité à l'hôte local |

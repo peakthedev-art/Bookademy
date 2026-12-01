@@ -32,12 +32,13 @@ Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_POR
 
 ## Base de données
 
-- MySQL 9.7.4 LTS dans Docker (service `db`, conteneur `bookademy-db`), démarré en UTC (`--default-time-zone=+00:00`).
-- Au **premier** démarrage du volume, `db/docker/01_create_databases_and_app_user.sh` crée :
-  - les bases `reservations_db` (développement) et `reservations_test_db` (tests d'intégration) ;
-  - l'utilisateur de l'application `bookademy_app`, limité à `SELECT, INSERT, UPDATE, DELETE` sur ces deux bases.
-- `scripts/migrate.mts` (exécuté directement par Node, sans dépendance) applique dans l'ordre les fichiers de `db/migrations/` (et de `db/seed/` avec `--seed`) et note chaque fichier appliqué dans la table `schema_migrations`. Relancer la commande n'applique que les nouveaux fichiers.
-- Le script de migration se connecte en `root` ; l'application, elle, utilisera `bookademy_app`.
+- MySQL 9.7.4 LTS dans Docker (service `db`, conteneur `bookademy-db`), démarré en UTC (`--default-time-zone=+00:00`). Docker ne crée que le compte `root`.
+- `scripts/migrate.mts` (exécuté directement par Node, sans dépendance) se connecte en `root` et, à chaque lancement :
+  1. crée si besoin les bases `reservations_db` (développement) et `reservations_test_db` (tests d'intégration) ;
+  2. crée si besoin l'utilisateur de l'application `bookademy_app`, lui remet le mot de passe de `.env`, et lui donne seulement `SELECT, INSERT, UPDATE, DELETE` sur ces deux bases ;
+  3. applique dans l'ordre les fichiers de `db/migrations/` (et de `db/seed/` avec `--seed`) qui ne l'ont pas encore été, en les notant dans la table `schema_migrations`.
+- Relancer la commande ne refait que ce qui manque.
+- L'application, elle, se connecte avec `bookademy_app`.
 
 | Commande | Rôle |
 |---|---|
@@ -45,6 +46,13 @@ Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_POR
 | `npm run db:migrate` | migrations sur `reservations_db` |
 | `npm run db:seed` | migrations + seed sur `reservations_db` |
 | `npm run db:migrate:test` | migrations sur `reservations_test_db` (jamais de seed) |
+
+### Dépannage
+
+- **« Access denied for user 'bookademy_app' »** : le mot de passe de `.env` a changé ou le compte manque. Relance `npm run db:migrate` (le script remet le compte d'aplomb).
+- **« ECONNREFUSED 127.0.0.1:3306 »** : MySQL ne tourne pas. Lance `docker compose up -d --wait db` et regarde `docker compose logs db --tail 40`.
+- **Port 3306 déjà pris** (`lsof -nP -iTCP:3306 -sTCP:LISTEN` affiche autre chose que Docker) : mets `DB_PORT=3307` dans `.env`, puis relance `docker compose up -d --wait db`.
+- **Repartir de zéro** (⚠️ supprime toutes les données MySQL) : `docker compose down -v`, puis `docker compose up -d --wait db` et `npm run db:seed`.
 
 ### Tests d'intégration
 
@@ -109,8 +117,7 @@ src/domain/         règles métier en fonctions pures (sans BDD)
 src/server/         accès BDD, Server Actions, authentification, rôles
 db/migrations/      fichiers .sql numérotés
 db/seed/            données de test
-db/docker/          script d'initialisation de MySQL (bases + utilisateur applicatif)
-scripts/            script de migration
+scripts/            script de migration (bases, utilisateur applicatif, migrations, seed)
 tests/unit/         tests Vitest des fonctions pures
 tests/integration/  tests Vitest contre la base MySQL de test (Docker)
 ```

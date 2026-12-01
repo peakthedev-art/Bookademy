@@ -6,6 +6,7 @@ import type { Connection, RowDataPacket } from "mysql2/promise";
 const ROOT_DIR = path.join(import.meta.dirname, "..");
 const MIGRATIONS_DIR = path.join(ROOT_DIR, "db", "migrations");
 const SEED_DIR = path.join(ROOT_DIR, "db", "seed");
+const SAFE_IDENTIFIER = /^[A-Za-z0-9_]{1,64}$/;
 
 type Options = {
   useTestDatabase: boolean;
@@ -27,11 +28,19 @@ function requireEnv(name: string): string {
   return value;
 }
 
+function requireIdentifier(name: string): string {
+  const value = requireEnv(name);
+  if (!SAFE_IDENTIFIER.test(value)) {
+    throw new Error(`${name} must only contain letters, digits and underscores (got "${value}")`);
+  }
+  return value;
+}
+
 function isLocalHost(host: string): boolean {
   return host === "127.0.0.1" || host === "localhost";
 }
 
-async function connect(database: string): Promise<Connection> {
+async function connectAsRoot(database?: string): Promise<Connection> {
   const host = requireEnv("DB_HOST");
   return mysql.createConnection({
     host,
@@ -43,6 +52,32 @@ async function connect(database: string): Promise<Connection> {
     multipleStatements: true,
     allowPublicKeyRetrieval: isLocalHost(host),
   });
+}
+
+async function ensureDatabasesAndAppUser(): Promise<void> {
+  const devDatabase = requireIdentifier("DB_NAME");
+  const testDatabase = requireIdentifier("DB_TEST_NAME");
+  const appUser = requireIdentifier("DB_APP_USER");
+  const appPassword = requireEnv("DB_APP_PASSWORD");
+
+  const databases = [...new Set([devDatabase, testDatabase])];
+
+  const connection = await connectAsRoot();
+  try {
+    for (const database of databases) {
+      await connection.query(
+        `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`,
+      );
+    }
+    await connection.query("CREATE USER IF NOT EXISTS ?@'%' IDENTIFIED BY ?", [appUser, appPassword]);
+    await connection.query("ALTER USER ?@'%' IDENTIFIED BY ?", [appUser, appPassword]);
+    for (const database of databases) {
+      await connection.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON \`${database}\`.* TO ?@'%'`, [appUser]);
+    }
+    console.log(`ready    databases ${databases.join(", ")} and user ${appUser}`);
+  } finally {
+    await connection.end();
+  }
 }
 
 async function ensureMigrationsTable(connection: Connection): Promise<void> {
@@ -92,10 +127,12 @@ async function main(): Promise<void> {
     throw new Error("The test database is never seeded: tests create their own data.");
   }
 
-  const database = requireEnv(options.useTestDatabase ? "DB_TEST_NAME" : "DB_NAME");
+  await ensureDatabasesAndAppUser();
+
+  const database = requireIdentifier(options.useTestDatabase ? "DB_TEST_NAME" : "DB_NAME");
   console.log(`database ${database}`);
 
-  const connection = await connect(database);
+  const connection = await connectAsRoot(database);
   try {
     await ensureMigrationsTable(connection);
     const applied = await getAppliedNames(connection);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatParis, parisLocalToUtc } from "@/domain/parisTime";
+import { formatParis, formatParisForDisplay, parisLocalToUtc } from "@/domain/parisTime";
 import { utc } from "./helpers";
 
 describe("Time zone – parisLocalToUtc: normal days", () => {
@@ -90,5 +90,11 @@ describe("Time zone – formatParis", () => {
   it("Edge: both occurrences of 02:30 on the fall-back night are displayed as 02:30", () => {
     expect(formatParis(utc("2027-10-31T00:30"))).toEqual({ date: "2027-10-31", time: "02:30" });
     expect(formatParis(utc("2027-10-31T01:30"))).toEqual({ date: "2027-10-31", time: "02:30" });
+  });
+});
+
+describe("Time zone – formatParisForDisplay", () => {
+  it("Display: an instant is shown as DD/MM/YYYY HH:MM in Paris time", () => {
+    expect(formatParisForDisplay(utc("2027-07-15T08:05"))).toBe("15/07/2027 10:05");
   });
 });

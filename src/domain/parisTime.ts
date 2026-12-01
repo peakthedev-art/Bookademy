@@ -107,3 +107,9 @@ export function formatParis(instant: Date): ParisDateTime {
     time: `${pad(clock.hour)}:${pad(clock.minute)}`,
   };
 }
+
+export function formatParisForDisplay(instant: Date): string {
+  const { date, time } = formatParis(instant);
+  const [year, month, day] = date.split("-");
+  return `${day}/${month}/${year} ${time}`;
+}
