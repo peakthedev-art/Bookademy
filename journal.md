@@ -10,11 +10,11 @@
 
 ---
 
-Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`, y compris l'étape 3 : depuis le 14/12, l'application n'a plus de base de données (données dans un fichier JSON) pour pouvoir être mise en ligne gratuitement.
+Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`, y compris l'étape 3 : depuis le 14/12, l'application n'a plus de base de données SQL (données dans un document JSON, en fichier en local et dans Upstash Redis en ligne) et elle est prête à être hébergée gratuitement sur Vercel.
 
 | 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
 |:--:|:--:|:--:|:--:|:--:|
-| **35** | **20** <sub>tous poussés</sub> | **159** ✅ | **85** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+| **38** | **21** <sub>tous poussés</sub> | **159** ✅ | **87** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
 
 **Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
 
@@ -63,7 +63,10 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P32](#p32)** · <sub>14/12 15:20</sub><br>Une seule estimation de jetons par prompt au lieu de quatre ; écrire dans le journal que tout est commité et poussé. | 🔵 **Bon**<br>Deux consignes courtes et précises. **Limite :** le journal a affirmé « commité et poussé » avant que le commit existe (vrai depuis `4a18ff4`). | ≈ 38 | `4a18ff4` (15:23) — `journal.md` + `README.md`, +174 / −59 |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P33](#p33)** · <sub>14/12 15:23</sub><br>Mettre l'application en ligne sur un hébergeur gratuit, sans modifier le code ; puis réponse : « je veux publier gratuitement, sans mettre ma carte bancaire ». | 🟡 **Moyen**<br>Objectif clair. **Limites :** la contrainte « sans carte » n'arrive qu'après la recherche de l'IA ; gratuit + sans carte + sans modifier le code se sont révélés incompatibles (base MySQL). | ≈ 52 | — (aucune modification) |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | `a148be9` (15:30) — `journal.md` (P32 à P34) ; le code de l'étape 3 est dans le commit de P35 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P35](#p35)** · <sub>14/12 15:31</sub><br>« fait tout en un seul commit, go » : feu vert pour le plan de l'étape 3 (passage de MySQL au JSON), en un seul commit. | 🟡 **Moyen**<br>Feu vert clair et rapide. **Limites :** les trois questions du plan (remise à zéro sur Render, adaptation des tests d'intégration, suppressions) sont acceptées sans être reprises ; un seul commit pour toute l'étape va contre sa propre règle « une sous-étape = un commit », ce qui rend le changement moins lisible pour le correcteur. | ≈ 8 | ✅ commit unique de l'étape 3<br><sub>`feat: replace MySQL with a JSON file store and prepare free hosting on Render`</sub> |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P35](#p35)** · <sub>14/12 15:31</sub><br>« fait tout en un seul commit, go » : feu vert pour le plan de l'étape 3 (passage de MySQL au JSON), en un seul commit. | 🟡 **Moyen**<br>Feu vert clair et rapide. **Limites :** les trois questions du plan (remise à zéro sur Render, adaptation des tests d'intégration, suppressions) sont acceptées sans être reprises ; un seul commit pour toute l'étape va contre sa propre règle « une sous-étape = un commit », ce qui rend le changement moins lisible pour le correcteur. | ≈ 8 | `21438d7` (15:52) — commit unique de l'étape 3, `feat: replace MySQL with a JSON file store and prepare free hosting on Render` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P36](#p36)** · <sub>14/12 15:51</sub><br>S'étonne qu'une réservation soit « Validée » tout de suite : le gestionnaire ne doit-il pas valider avant ? | 🔵 **Bon**<br>Bon réflexe de testeur : il signale ce qui lui semble anormal, en recopiant le message exact. **Limite :** ne dit pas quelle ressource a été réservée (l'IA a dû expliquer la règle R2 pour les trois cas). | ≈ 26 | — (question, aucune modification) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P37](#p37)** · <sub>14/12 15:53</sub><br>« Je veux publier mon site sur ca : https://vercel.com/ » | 🟡 **Moyen**<br>Choix d'hébergeur clair. **Limite :** arrive juste après le commit préparé pour Render, sans dire pourquoi Render ne convient pas ; Vercel ne garde pas les fichiers, ce qui a demandé de revoir le stockage. | ≈ 13 | — (question posée par l'IA) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P38](#p38)** · <sub>14/12 15:58</sub><br>« choisi la meilleure, je veux héberger mon site avec des données stockées » : laisse l'IA choisir entre les options Vercel. | 🔵 **Bon**<br>Objectif clair (données conservées en ligne), qui suffit à trancher : Vercel + Upstash Redis. **Limite :** délègue le choix d'une nouvelle dépendance (`@upstash/redis`) sans la nommer ; l'accord est implicite. | ≈ 18 | ✅ commit de l'étape 3 bis<br><sub>`feat: store the JSON data in Upstash Redis to host on Vercel`</sub> |
 
 **Notes**
 
@@ -115,7 +118,8 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | `f8fbf9b` | 14/12 14:36 | docs: merge prompt history, commits and journal into JOURNAL_PROMPTS.md | 4 fichiers, +1 323 / −1 152 | P30 |
 | `4a18ff4` | 14/12 15:23 | docs: add journal.md (one row per prompt, commits, tokens, full prompt texts) | 2 fichiers, +174 / −59 | P31, P32 |
 | `a148be9` | 14/12 15:30 | docs: log prompts 32 to 34 in the journal | `journal.md` | P34 |
-| ✅ commit de l'étape 3 | 14/12 | feat: replace MySQL with a JSON file store and prepare free hosting on Render | code, tests, docs ; MySQL, Docker et migrations retirés | P35 |
+| `21438d7` | 14/12 15:52 | feat: replace MySQL with a JSON file store and prepare free hosting on Render | code, tests, docs ; MySQL, Docker et migrations retirés | P35 |
+| ✅ commit de l'étape 3 bis | 14/12 | feat: store the JSON data in Upstash Redis to host on Vercel | stockage Upstash, 2 tests, docs | P37, P38 |
 
 <a id="annexe-a"></a>
 
@@ -1188,6 +1192,55 @@ fait tout en un seul commit, go
 
 ---
 
+<a id="p36"></a>
+
+### Prompt 36 — 14/12/2026, 15 h 51
+
+~~~~text
+Réservation enregistrée (statut : Validée). ??
+
+Il faut pas l'autorisation de l'admin avant de valider ?
+~~~~
+
+#### Ce que l'IA a fait
+
+- Expliqué la règle R2 : seules les ressources « validation requise » (Salle B202, Salle TP Informatique, Caméra 4K) passent en attente ; les autres sont validées tout de suite. Aucun fichier modifié.
+
+---
+
+<a id="p37"></a>
+
+### Prompt 37 — 14/12/2026, 15 h 53
+
+~~~~text
+Je veux publier mon site sur ca : https://vercel.com/
+~~~~
+
+#### Ce que l'IA a fait
+
+- Vérifié la documentation de Vercel : système de fichiers en lecture seule, `/tmp` propre à chaque instance et effacé. Le fichier JSON ne peut donc pas y être gardé.
+- Proposé deux options (JSON dans `/tmp`, peu fiable ; JSON rangé dans Upstash Redis, gratuit et sans carte, avec une nouvelle dépendance) et rappelé Render. Aucun fichier modifié.
+
+---
+
+<a id="p38"></a>
+
+### Prompt 38 — 14/12/2026, 15 h 58
+
+~~~~text
+choisi la meilleure, je veux héberger mon site avec des données stockées
+~~~~
+
+#### Ce que l'IA a fait
+
+- Choisi Vercel + Upstash Redis. Ajouté `@upstash/redis` 1.41.1 (version vérifiée avec `npm view`).
+- Séparé le stockage en deux : fichier local (développement, tests) ou Upstash Redis (en ligne), choisi selon les variables d'environnement. Les comptes de départ sont maintenant inclus dans le code au build (import de `data/seed.json`).
+- Ajouté un numéro de version et un script Lua « enregistrer seulement si rien n'a changé » pour que plusieurs serveurs Vercel ne s'écrasent pas ; en cas de conflit, l'opération est refaite sur les données à jour.
+- Ajouté 2 tests d'intégration avec un faux serveur Upstash (démarrage à partir de `data/seed.json`, conflit entre deux serveurs). Vérifié aussi avec un vrai Redis : script Lua, et deux serveurs Next.js en production partageant les mêmes données.
+- Mis à jour README (mise en ligne pas à pas sur Vercel), `.env.example`, `CLAUDE.md`, `SCENARIO_TEST.md` et ce journal (D28).
+
+---
+
 ### Résumé global (au 01/12, 11 h 56) de ce que l'IA a fait
 
 **Le produit.** Bookademy, application Next.js 16 (App Router, Server Actions) + TypeScript 7 strict + MySQL 9.7 (Docker) + mysql2 sans ORM + bcrypt + Vitest + CSS Modules, avec une seule dépendance ajoutée sur accord (nodemailer) :
@@ -1235,11 +1288,12 @@ fait tout en un seul commit, go
 
 - Vérifié par l'utilisateur sur sa machine : MySQL 9.7.4 dans Docker, migrations et seed (après le correctif de la création des bases et de `bookademy_app` dans `scripts/migrate.mts`), connexion des trois comptes, et réception réelle du mail de réinitialisation via Brevo.
 - Étape 3 (14/12) : plus de base de données. Données dans `data/store.json` (JSON, mots de passe et jetons hachés), MySQL et Docker retirés. `typecheck` OK, 159 tests unitaires et 85 tests d'intégration passent (80 adaptés + 5 nouveaux sur le stockage), `build` OK, parcours complet vérifié dans un navigateur sur le build de production.
+- Étape 3 bis (14/12) : stockage en ligne dans Upstash Redis pour Vercel. 159 tests unitaires et 87 tests d'intégration passent (2 nouveaux, avec un faux serveur Upstash) ; vérifié par l'IA avec un vrai Redis : deux serveurs Next.js en même temps partagent les mêmes données (connexion sur l'un, réservation sur l'autre, validation par le gestionnaire sur le premier), et le second enregistrement sur une version périmée est refusé.
 
 #### Ne fonctionne pas
 - (Jusqu'au 13/12) En mode `npm run dev`, quand MySQL était arrêté, Next.js affichait son panneau d'erreur de développement par-dessus la page « Le service ne répond pas ». Sans base de données depuis l'étape 3, ce cas n'existe plus.
 - (Jusqu'au 13/12) Les tests de l'IA tournaient sur MySQL 8.0.46, l'application de l'utilisateur sur MySQL 9.7.4. Depuis l'étape 3, il n'y a plus de MySQL.
-- Étape 3 : sur l'hébergement gratuit Render, les données repartent de `data/seed.json` après 15 minutes sans visite ou à chaque redéploiement (choix assumé, D27). Un seul serveur à la fois.
+- Étape 3 : déploiement sur Vercel et branchement d'Upstash pas encore faits ni vérifiés par l'utilisateur (voir README, « Mise en ligne »). L'IA a testé avec un Redis local qui imite Upstash, pas avec un vrai compte Upstash.
 
 - Étape finale : `typecheck` OK, 159 tests unitaires (13 fichiers) et 80 tests d'intégration (6 fichiers) passent, `build` OK. Tableau de couverture et matière brute du bilan : voir « Étape finale — vérification » en fin de journal.
 
@@ -1292,7 +1346,8 @@ Décisions de la grande étape 2 :
 | D24 | Envoi par le relais SMTP de **Brevo** (gratuit, 300 mails/jour, toutes adresses, expéditeur = adresse validée par un clic) ; configuration SMTP générique (`SMTP_PASSWORD`, `MAIL_FROM` séparé de l'identifiant) | Gmail : Google a refusé de créer le mot de passe d'application. Resend : sans domaine vérifié, n'envoie qu'à l'adresse du compte Resend (erreur 550), alors que l'objectif est d'écrire à toutes les adresses. Brevo : le champ « organisation » est un simple texte. Choix de l'utilisateur |
 | D25 | Les 3 comptes de la base de développement sont remplacés **en place** (UPDATE) : enseignant `peakthedev@gmail.com`, gestionnaire `gestionnaire@gmail.com`, étudiant `etudiant@gmail.com`, mot de passe `test` pour les trois. Le seed du dépôt n'est pas modifié | Vider `users` est impossible : réservations, sessions, jetons et historique (en ajout seul) pointent vers les utilisateurs. `test` (4 caractères) ne respecte pas la règle 8 à 72 caractères : exception assumée pour la base de dev, la règle reste appliquée à chaque changement de mot de passe dans l'application. Choix de l'utilisateur |
 | D26 | **Plus de base de données** : MySQL, Docker, migrations et `mysql2` retirés ; toutes les données dans un fichier JSON (`data/store.json`, créé à partir de `data/seed.json`), via `src/server/store/store.ts` : une opération à la fois (remplace transactions et `FOR UPDATE`), écriture sur une copie annulée en cas d'erreur, historique en ajout seul vérifié par le code (remplace les triggers). Mots de passe en bcrypt, jetons en SHA-256 | Mettre l'application en ligne gratuitement, sans carte bancaire : aucune base MySQL gratuite sans carte ne convenait (P33). Données partagées par tous acceptées : un seul testeur. Choix de l'utilisateur (P34, P35) |
-| D27 | Hébergement sur **Render** (offre gratuite, sans carte) ; comptes de départ D25 dans `data/seed.json` ; tests d'intégration adaptés (mêmes scénarios et mêmes noms, seule la préparation des données change) | Un seul serveur Node (le verrou en mémoire suffit). Le disque est effacé après 15 minutes sans visite ou à chaque redéploiement : les données repartent de `data/seed.json`, accepté par l'utilisateur (P35) |
+| D27 | (Remplacée par D28 pour l'hébergement) Hébergement sur **Render** (offre gratuite, sans carte) ; comptes de départ D25 dans `data/seed.json` ; tests d'intégration adaptés (mêmes scénarios et mêmes noms, seule la préparation des données change) | Un seul serveur Node (le verrou en mémoire suffit). Le disque est effacé après 15 minutes sans visite ou à chaque redéploiement : les données repartent de `data/seed.json`, accepté par l'utilisateur (P35) |
+| D28 | Hébergement sur **Vercel** (offre Hobby) ; le document JSON est rangé dans **Upstash Redis** (offre gratuite, sans carte) dès que ses variables existent, sinon dans le fichier local. Nouvelle dépendance `@upstash/redis` 1.41.1. Entre plusieurs serveurs, un enregistrement ne passe que si le numéro de version n'a pas changé depuis la lecture (script Lua), sinon l'opération est refaite | Vercel ne conserve pas les fichiers (`/tmp` propre à chaque instance, effacé). Upstash garde les données entre les déploiements, contrairement à Render. Choix de l'IA à la demande de l'utilisateur (P38 : « choisi la meilleure ») |
 | D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
 | D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
 | D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |

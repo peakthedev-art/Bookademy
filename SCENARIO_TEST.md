@@ -1,7 +1,7 @@
 # Scénario de test manuel — Bookademy
 
 Objectif : déclencher **chaque message d'erreur** de l'application au moins une fois, à la main, avec les comptes du seed.
-Coche chaque case quand le message attendu s'affiche exactement. Les données sont dans `data/store.json` (plus de base MySQL).
+Coche chaque case quand le message attendu s'affiche exactement. Les données sont dans `data/store.json` en local (plus de base MySQL).
 
 ## Préparation
 
@@ -19,7 +19,7 @@ Comptes :
 | Enseignant (Paul Durand) | peakthedev@gmail.com | test |
 | Gestionnaire (Claire Bernard) | gestionnaire@gmail.com | test |
 
-Sur la version en ligne (Render), les données repartent de ces comptes après 15 minutes sans visite.
+Sur la version en ligne (Vercel), les données sont gardées dans Upstash Redis : elles ne repartent de ces comptes que si les clés `bookademy:store` et `bookademy:version` sont supprimées.
 
 Notations : **J** = aujourd'hui, **J+3** = dans 3 jours, etc. Toutes les heures sont celles de Paris.
 Pour les étapes « DevTools » : clic droit sur le champ → *Inspecter*, puis double-clic sur l'attribut HTML à modifier. Ces étapes montrent que le serveur revérifie tout, même quand le navigateur est contourné.

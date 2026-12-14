@@ -2,7 +2,7 @@
 
 Application web de réservation de salles et de matériel par créneaux, avec des droits différents selon le rôle (Étudiant, Enseignant, Gestionnaire).
 
-Projet unique Next.js (App Router) + TypeScript strict, sans API séparée : le code serveur passe par des Server Actions et des composants serveur. **Pas de base de données** : toutes les données sont gardées dans un fichier JSON (`data/store.json`), les mots de passe et les jetons y sont hachés.
+Projet unique Next.js (App Router) + TypeScript strict, sans API séparée : le code serveur passe par des Server Actions et des composants serveur. **Pas de base de données SQL** : toutes les données forment un seul document JSON, gardé dans un fichier (`data/store.json`) en local et dans Upstash Redis une fois en ligne sur Vercel. Les mots de passe et les jetons y sont hachés.
 
 ## Prérequis
 
@@ -26,9 +26,9 @@ npm run dev               # serveur de développement sur http://localhost:3000
 
 Ensuite, ouvre http://localhost:3000 et connecte-toi avec un des comptes de départ (voir plus bas).
 
-## Données (fichier JSON)
+## Données (document JSON)
 
-- Au premier lancement, l'application copie `data/seed.json` (comptes et ressources de départ, commité) vers `data/store.json` (ignoré par Git), puis ne travaille plus que sur `data/store.json`.
+- En local, au premier lancement, l'application copie `data/seed.json` (comptes et ressources de départ, commité) vers `data/store.json` (ignoré par Git), puis ne travaille plus que sur `data/store.json`.
 - **Remettre les données à zéro** : arrêter le serveur, supprimer `data/store.json`, relancer.
 - Le fichier contient les « tables » de l'ancien schéma : `roles`, `users`, `resources`, `reservations`, `reservationEvents`, `sessions`, `passwordResetTokens`, et le prochain identifiant de chacune (`nextIds`).
 - Tout passe par `src/server/store/store.ts` :
@@ -38,27 +38,25 @@ Ensuite, ouvre http://localhost:3000 et connecte-toi avec un des comptes de dép
   - l'historique `reservationEvents` est en ajout seul : toute écriture qui modifierait ou supprimerait une ligne existante est refusée (remplace les triggers MySQL).
 - Hachage : mots de passe en bcrypt, jetons de session et de « mot de passe oublié » en SHA-256. Rien n'est stocké en clair.
 - Variable facultative `DATA_FILE` pour changer l'emplacement du fichier.
-- Limite assumée : un seul serveur à la fois (pas de partage entre plusieurs instances).
+- **En ligne (Vercel)**, le système de fichiers n'est pas conservé : si les variables `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` (ou `KV_REST_API_URL` et `KV_REST_API_TOKEN`, créées par Vercel) existent, le même document JSON est rangé dans Upstash Redis (clé `bookademy:store`), avec un numéro de version (clé `bookademy:version`). Une Redis vide démarre à partir de `data/seed.json`.
+- Plusieurs serveurs Vercel peuvent tourner en même temps : un enregistrement ne passe que si personne n'a enregistré depuis la lecture (petit script Lua exécuté par Redis, d'un seul bloc) ; sinon, l'opération est refaite sur les données à jour. Les règles (chevauchement, quota…) restent donc respectées entre serveurs.
 
 ### Tests d'intégration
 
 `npm run test:integration` crée un fichier JSON vide dans le dossier temporaire du système, puis lance les tests sur ce fichier : `data/store.json` n'est jamais touché. Chaque test crée ses propres utilisateurs (e-mails uniques).
 
-### Mise en ligne (Render, gratuit, sans carte bancaire)
+### Mise en ligne (Vercel + Upstash Redis, gratuits, sans carte bancaire)
 
 1. Pousser le dépôt sur GitHub.
-2. Sur https://render.com : créer un compte (connexion avec GitHub), puis « New » → « Web Service » → choisir le dépôt `Bookademy`.
-3. Réglages :
-   - Language : `Node` ; Branch : `main` ;
-   - Build Command : `npm ci && npm run build` ;
-   - Start Command : `npm start` ;
-   - Instance Type : `Free`.
-4. « Environment Variables » : `APP_BASE_URL` (l'adresse donnée par Render, par exemple `https://bookademy.onrender.com`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (mêmes valeurs que dans `.env`).
-5. « Deploy Web Service », puis ouvrir l'adresse affichée une fois le déploiement terminé.
+2. Sur https://vercel.com : « Sign Up » avec GitHub (offre Hobby, gratuite), puis « Add New… » → « Project » → importer le dépôt `Bookademy`. Vercel reconnaît Next.js : ne rien changer aux commandes.
+3. Avant de cliquer sur « Deploy », ouvrir « Environment Variables » et ajouter `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (mêmes valeurs que dans `.env`). Cliquer sur « Deploy ». Le site s'ouvre, mais la connexion échoue tant que l'étape 4 n'est pas faite (pas d'endroit où écrire).
+4. Ajouter le stockage : dans le projet Vercel, onglet « Storage » → « Create Database » (ou « Browse Marketplace ») → **Upstash** → « Redis » → offre **Free** → nom `bookademy` → « Create », puis le relier au projet (« Connect Project »). Vercel ajoute tout seul les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN`.
+5. Ajouter la variable `APP_BASE_URL` avec l'adresse du site donnée par Vercel (par exemple `https://bookademy-xxxx.vercel.app`), utilisée dans les liens « mot de passe oublié ».
+6. Onglet « Deployments » → sur le dernier déploiement, « … » → « Redeploy » (les variables ne sont prises en compte qu'au déploiement suivant).
 
-À savoir sur l'offre gratuite de Render :
-- le service s'endort après 15 minutes sans visite ; la visite suivante le réveille en une minute environ ;
-- le disque est effacé à chaque mise en veille, redémarrage ou redéploiement : **les données repartent alors de `data/seed.json`** (comptes et ressources de départ, sans réservation). Choix assumé : un seul testeur.
+Ensuite, chaque `git push` sur `main` redéploie le site. Les données restent dans Upstash entre les déploiements. **Remettre les données à zéro** : dans la console Upstash, supprimer les clés `bookademy:store` et `bookademy:version` (l'application repart alors de `data/seed.json`).
+
+L'offre gratuite d'Upstash suffit largement pour un testeur (250 Mo et 500 000 commandes par mois ; une page en utilise 2 à 3).
 
 ### Envoi des e-mails (mot de passe oublié)
 
@@ -125,6 +123,7 @@ Le mot de passe `test` ne respecte pas la règle de 8 caractères : exception as
 | vitest | 5.1.2 |
 | bcrypt | 6.0.0 |
 | nodemailer | 10.6.2 |
+| @upstash/redis | 1.41.1 (ajouté le 14/12/2026) |
 | @types/node | 26.6.11 |
 | @types/react | 19.3.3 |
 | @types/react-dom | 19.3.0 |
@@ -141,7 +140,7 @@ src/styles/         CSS global et variables
 src/domain/         règles métier en fonctions pures (sans accès aux données)
 src/server/         accès aux données (store/), Server Actions, authentification, rôles
 data/seed.json      données de départ (comptes et ressources)
-data/store.json     données de l'application (créé au lancement, ignoré par Git)
+data/store.json     données de l'application en local (créé au lancement, ignoré par Git)
 tests/unit/         tests Vitest des fonctions pures
 tests/integration/  tests Vitest sur un fichier JSON temporaire
 ```
