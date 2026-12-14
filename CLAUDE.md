@@ -21,6 +21,27 @@ Le projet est évalué sur la DÉMARCHE : étapes petites, testées, documentée
 - Versions fixées dans `package.json` et listées dans le README (vérifiées avec `npm view`).
 - Toute nouvelle librairie : proposer, expliquer, attendre l'accord.
 
+## Outils et justification de leur choix
+
+### Outil d'IA
+- **Outil :** Claude, dans l'application claude.ai, en mode agent (accès au dossier du projet sur le Mac, espace de travail Linux pour lancer installations, build, tests, serveurs et navigateur, recherche web).
+- **Modèle :** Claude Opus 5.5 (modèle sélectionné dans la conversation ; voir la note 1 de `journal.md`). Effort : non affiché par l'application.
+- **Ce que ce mode d'utilisation a permis :** l'IA écrit le code et la documentation directement dans le dossier du projet, lance elle-même les tests (y compris contre un vrai MySQL, puis un vrai Redis), le build et des parcours dans un navigateur, et montre les commandes et leurs résultats. L'utilisateur garde la main : il valide chaque étape, fait chaque commit et chaque `git push`.
+- **Pourquoi cet outil :** [à compléter par Enzo].
+- **Cadre imposé à l'IA :** ce fichier, et le premier prompt (texte intégral dans `journal.md`, annexe A, P1) : petites étapes, arrêt et validation après chacune, TDD pour les règles métier, aucun test modifié pour le faire passer, preuve par commande, questions pour tout cas non prévu.
+
+### Outils du projet
+| Outil | Pourquoi |
+|---|---|
+| Next.js (App Router), React, TypeScript strict | Imposés par l'utilisateur : un seul projet, sans API séparée (Server Actions et composants serveur) ; mode strict pour attraper les erreurs de type |
+| Vitest | Imposé : un seul outil pour les tests unitaires (règles pures) et d'intégration |
+| bcrypt | Imposé : hachage des mots de passe |
+| CSS Modules + CSS global | Imposés : pas de framework CSS |
+| MySQL + `mysql2` (sans ORM) + Docker | Imposés au départ (SQL écrit à la main, transactions, verrous, triggers) ; **retirés à l'étape 3** (D26) : aucune base MySQL gratuite et sans carte ne permettait la mise en ligne |
+| Document JSON (`src/server/store/`) | D26 : plus de base SQL, données partagées acceptées (un seul testeur) ; les garanties de MySQL sont reprises par le code (une opération à la fois, annulation en cas d'erreur, historique en ajout seul) |
+| nodemailer + relais SMTP Brevo | D24 : seule solution gratuite essayée qui envoie à n'importe quelle adresse (Gmail : création du mot de passe d'application refusée ; Resend : seulement vers l'adresse du compte) |
+| Vercel (offre Hobby) + Upstash Redis (offre Free) | D28 : hébergement gratuit sans carte demandé par l'utilisateur ; Vercel ne garde pas les fichiers, Upstash garde le document JSON entre les déploiements et entre plusieurs serveurs |
+
 ## Langue
 Tout le code, les noms de tables, de colonnes et de fichiers sont en anglais. L'interface est en français. Les valeurs stockées sont en anglais (ex. statuts), sauf les noms de rôles imposés (`Étudiant`, `Enseignant`, `Gestionnaire`).
 

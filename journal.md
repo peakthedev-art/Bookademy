@@ -10,11 +10,11 @@
 
 ---
 
-Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`, y compris l'étape 3 : depuis le 14/12, l'application n'a plus de base de données SQL (données dans un document JSON, en fichier en local et dans Upstash Redis en ligne) et elle est prête à être hébergée gratuitement sur Vercel.
+Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`, y compris l'étape 3 : depuis le 14/12, l'application n'a plus de base de données SQL (données dans un document JSON, en fichier en local et dans Upstash Redis en ligne) et elle est déployée sur Vercel. Les cinq livrables du cours sont réunis dans [`LIVRABLES.md`](LIVRABLES.md).
 
 | 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
 |:--:|:--:|:--:|:--:|:--:|
-| **38** | **21** <sub>tous poussés</sub> | **159** ✅ | **87** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+| **48** | **22** <sub>tous poussés</sub> | **159** ✅ | **87** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
 
 **Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
 
@@ -26,53 +26,64 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 
 <sub>Cliquer sur un numéro (P1, P2…) mène au texte intégral du prompt. CLAUDE.md, le fichier de contexte de l'agent, est à part.</sub>
 
-| Auteur | Outil, modèle, effort | Ce que j'ai demandé | Verdict et raison | Jetons<br><sub>total estimé ³</sub> | Commit |
-|:--|:--|:--|:--|:--|:--|
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P1](#p1)** · <sub>30/11 23:51</sub><br>Cahier des charges complet : rôle de l'IA, objectif, stack imposée, rôles, tables USERS/ROLES, règles R1–R7, cas limites, architecture, autonomie, règles de vérification, découpage en étapes 0 → finale, format de compte rendu. | 🟢 **Très bon**<br>Structuré, règles numérotées, critères de validation pour chaque étape, format de réponse imposé : l'IA peut avancer par petites étapes vérifiables. **Limites :** contradiction « tu fais les commits » / « je ferais le commit » ; mode d'envoi du mail non précisé ; aucune règle de mot de passe ; beaucoup de cas non prévus, d'où 10 questions à l'étape 0. | ≈ 4 200 | — (étape 0 : plan sans code) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P2](#p2)** · <sub>30/11 23:57</sub><br>Réponses aux 10 questions de l'étape 0 (statuts en anglais, rôles et comptes en SQL, début dans le passé refusé, durée 5 min à 10 h, pas de chevauchement pour un même utilisateur…). | 🔵 **Bon**<br>Réponse point par point, avec des valeurs chiffrées. **Limite :** « Selon ce qui est deja dit, sans plus » est ambigu ; l'IA a dû redemander confirmation. | ≈ 460 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P3](#p3)** · <sub>30/11 23:58</sub><br>« Oui tout est bon, OK » : valide les 3 confirmations et le plan. | 🔵 **Bon**<br>Validation explicite ; les trois points étaient listés par l'IA, pas besoin de les répéter. | ≈ 5 | `0b564a0` (01/12 00:03) — étape 1.1, 20 fichiers, +3 102 lignes |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P4](#p4)** · <sub>01/12 09:02</sub><br>« OK », puis réponses aux questions : script Node pour les migrations, MySQL 9.7.4 LTS. | 🔵 **Bon**<br>Validation de l'étape et choix rapides (options recommandées). | ≈ 15 | `a6ea3a9` (09:15) — étape 1.2, 17 fichiers, +345 / −11 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P5](#p5)** · <sub>09:18</sub><br>« OK », et reproche : les commandes pour faire tourner l'app (docker compose) manquaient ; veut les commandes à taper, pas des commandes de vérification. | 🟢 **Très bon**<br>Retour précis et actionnable, devenu une règle permanente (section « Commandes à taper »). **Limite :** ce besoin aurait pu figurer dès P1. | ≈ 60 | `71e3ce8` (09:28) — 1.3 phase rouge, 20 fichiers, +758 / −1 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P6](#p6)** · <sub>09:29</sub><br>« OK » (phase rouge vue, passer au vert). | 🔵 **Bon**<br>Respect du TDD imposé : tests en échec vus avant le code. | ≈ 1 | `de22d0f` (09:32) — 1.3 phase verte, 10 fichiers, +215 / −18 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P7](#p7)** · <sub>09:32</sub><br>« OK », puis réponses : recréer la base de test à chaque lancement, couche service testable, `npm test` = unitaires seulement. | 🔵 **Bon**<br>Trois décisions d'architecture tranchées sans ambiguïté. | ≈ 20 | `6293cf6` (09:42) — 1.4, 32 fichiers, +821 / −16 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P8](#p8)** · <sub>09:42</sub><br>« En me connectant, rien ne fonctionne, j'ai Access denied pour tout le monde. Mais OK pour continuer » | 🔴 **Faible**<br>Valide une étape alors que l'application ne marche pas chez lui, contre sa propre règle « je vérifie avant de dire OK ». Aucun message complet ni log : l'IA a dû deviner (et s'est trompée sur la cause). | ≈ 25 | `cd2a9cd` (10:18) — 1.5, 27 fichiers, +1 156 / −25 (commité après P14) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P9](#p9)** · <sub>09:53</sub><br>Réclame les identifiants du seed et les commandes pour détruire Docker et tout refaire. | 🟡 **Moyen**<br>Reproche légitime (identifiants pas donnés visiblement) et demande claire. **Limite :** demande une commande destructrice sans diagnostic préalable ; la vraie cause n'était pas les données. | ≈ 40 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P10](#p10)** · <sub>09:54</sub><br>Capture d'écran « connect ECONNREFUSED 127.0.0.1:3306 » + le message d'erreur. | 🔵 **Bon**<br>Erreur exacte et pile d'appels : diagnostic immédiat (MySQL arrêté). | ≈ 1 610 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P11](#p11)** · <sub>09:55</sub><br>Sortie complète du terminal (`docker compose ps`, `up`, `logs`). | 🟢 **Très bon**<br>Log complet ; il contient la vraie cause (« bad interpreter: Permission denied »). | ≈ 1 350 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P12](#p12)** · <sub>09:57</sub><br>Capture d'écran seule (même erreur ECONNREFUSED, fenêtre Chrome « Enregistrer le mot de passe »), sans texte. | 🔴 **Faible**<br>Aucune information nouvelle ni sortie de commande : la capture ne dit pas ce qui a été fait. | ≈ 1 600 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P13](#p13)** · <sub>09:58</sub><br>Sortie complète du bloc de diagnostic demandé (droits, chmod, down -v, up, ps, logs). | 🟢 **Très bon**<br>Exactement les commandes demandées, sortie intégrale : a prouvé que le premier correctif de l'IA ne suffisait pas. | ≈ 1 480 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P14](#p14)** · <sub>10:06</sub><br>« Ca fonctionne, donc OK, etape suivante », puis réponse : interdire de modifier TP / type / validation d'une ressource qui a des réservations actives (D16). | 🔵 **Bon**<br>Validation après vérification réelle, décision métier claire. | ≈ 15 | `249a397` (10:24) — 1.6, 34 fichiers, +1 771 / −17 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P15](#p15)** · <sub>10:19</sub><br>« OK » (dépôt de l'étape 1.6). | 🔵 **Bon** | ≈ 1 | (dépôt de `249a397`) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P16](#p16)** · <sub>10:23</sub><br>« Je veux que ca soit visuellement encore plus beau, là ya rien » | 🟡 **Moyen**<br>Besoin réel, mais aucun critère (style, références, couleurs, priorités) : l'IA a choisi seule toute l'identité visuelle. | ≈ 15 | `68497ff` (10:43) — 1.7, 56 fichiers, +1 697 / −574 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P17](#p17)** · <sub>10:38</sub><br>« OK », puis réponses : Route Handler pour l'export, CSV compatible Excel FR. | 🔵 **Bon** | ≈ 15 | `67b06b8` (10:46) — 1.8, 12 fichiers, +318 / −46 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P18](#p18)** · <sub>10:44</sub><br>« OK » (dépôt de l'étape 1.8). | 🔵 **Bon** | ≈ 1 | (dépôt de `67b06b8`) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P19](#p19)** · <sub>10:46</sub><br>« OK », puis réponses : nodemailer + Gmail, profil = nom/prénom/e-mail, mot de passe 8 à 72 caractères, sessions laissées ouvertes ; texte libre : propose de donner son mot de passe Google à l'IA. | 🟡 **Moyen**<br>Décisions claires. **Risque :** proposer de donner un mot de passe dans le chat (l'IA a refusé et fait mettre la clé dans `.env`). | ≈ 60 | `1e460a2` (11:20) — 2.1, 32 fichiers, +817 / −7 (commité après P22) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P20](#p20)** · <sub>11:13</sub><br>Capture de l'erreur Google + « Ca marche pas, j'aime pas, trouve une alternative » | 🟡 **Moyen**<br>Erreur montrée. **Limite :** aucune contrainte donnée (gratuit ? n'importe quel destinataire ? sans entreprise ?), d'où deux mauvaises alternatives ensuite. | ≈ 1 612 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P21](#p21)** · <sub>11:16</sub><br>« pour ca, il faut une organisation, j'en ai pas, trouve le plus simple possible, une idée » | 🟡 **Moyen**<br>Ajoute une contrainte, mais fondée sur un malentendu (le champ « organisation » de Brevo est libre) ; « le plus simple » sans dire l'objectif (écrire à toutes les adresses) → Resend, qui a échoué. | ≈ 20 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P22](#p22)** · <sub>11:20</sub><br>« OK » (2.1 validée, passer à 2.2). | 🔵 **Bon** | ≈ 1 | `480518d` (11:28) — 2.2, 19 fichiers, +588 / −7 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P23](#p23)** · <sub>11:28</sub><br>A mis son adresse sur le compte enseignant, a demandé un lien, n'a rien reçu. | 🔵 **Bon**<br>Contexte précis (quel compte, quelle action). **Limite :** pas de message d'erreur ni de log du terminal. | ≈ 40 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P24](#p24)** · <sub>11:30</sub><br>Erreur complète « 550 You can only send testing emails… » + « L'objectif est d'envoyer un email à toute les adresse mail possibles », puis choix : Brevo. | 🟢 **Très bon**<br>Erreur exacte **et** objectif explicite : la bonne solution est trouvée tout de suite. C'est ce qui manquait à P20. | ≈ 185 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P25](#p25)** · <sub>11:33</sub><br>Capture du tableau de bord Brevo, sans texte. | 🟡 **Moyen**<br>On devine la question (« où cliquer ? ») mais elle n'est pas posée. | ≈ 1 600 | — |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P26](#p26)** · <sub>11:39</sub><br>« Ca fonctionne, c'est ok ! » (envoi réel via Brevo vérifié). | 🔵 **Bon**<br>Validation après test réel. | ≈ 6 | `08e27f6` (11:42) — docs Brevo, 5 fichiers, +30 / −26 ; `a9e715d` (11:56) — 2.3, 5 fichiers, +78 / −13 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P27](#p27)** · <sub>11:43</sub><br>Étape finale + nouveau fichier : historique complet de tous ses prompts, mot pour mot, avec un résumé de ce que l'IA a fait. | 🔵 **Bon**<br>Exigence d'exhaustivité explicite. **Limite :** deux gros livrables dans un seul prompt. | ≈ 60 | `1bfe4fb` (11:56) — 2 fichiers, +953 / −1 |
-| Enzo Bourgade | 🛠️ Git, à la main<br><sub>sans IA</sub> | **Commit sans prompt** · <sub>11:56</sub><br>Suppression des 4 captures `Claude outputs/*.png`. | 🟠 **À améliorer**<br>Message hors convention imposée (« delete picture » au lieu de `chore: remove screenshots`), suppression non notée dans le journal. | — | `716e686` (11:56) — 4 fichiers supprimés |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P28](#p28)** · <sub>12:00</sub><br>Vider la table des utilisateurs et créer 3 comptes (enseignant peakthedev@gmail.com, gestionnaire gestionnaire@gmail.com, étudiant etudiant@gmail.com, mot de passe « test »), puis réponses : modifier les comptes en place, garder « test ». | 🟡 **Moyen**<br>Données précises. **Limites :** « vider la table » est impossible (réservations, sessions et historique en ajout seul pointent vers les comptes) ; « test » contredit sa propre règle de 8 caractères ; noms et prénoms non donnés. Exception assumée et notée (D25). | ≈ 60 | `c1d9c70` (12:05) — avec P29 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P29](#p29)** · <sub>12:04</sub><br>Capture d'écran + « Retire le petit N en bas à gauche de mo nécran » | 🔵 **Bon**<br>Court, visuel, sans ambiguïté. | ≈ 1 615 | `c1d9c70` (12:05) — `next.config.ts` + `JOURNAL.md` (D25), +2 lignes |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P30](#p30)** · <sub>14/12 14:30</sub><br>Journaliser tous les prompts mot pour mot, chaque commit et chaque modification, dans un tableau aux colonnes imposées, avec les jetons ; puis réponses : fichier `JOURNAL_PROMPTS.md`, jetons estimés, tout réunir dans un seul md sauf `CLAUDE.md`. | 🔵 **Bon**<br>Colonnes imposées, objectif d'évaluation explicite. **Limites :** « journal.md » aurait écrasé `JOURNAL.md` (Mac insensible à la casse) ; les jetons par prompt et l'effort ne sont pas mesurables par l'IA ; « tout réunir » laisse à interpréter le sort des autres fichiers. | ≈ 170 | `f8fbf9b` (14/12 14:36) — 4 fichiers, +1 323 / −1 152 (`JOURNAL_PROMPTS.md` créé, `JOURNAL.md` et `HISTORIQUE_PROMPTS.md` fusionnés dedans) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | `4a18ff4` (14/12 15:23) — `journal.md` créé (renommage de `JOURNAL_PROMPTS.md`), `README.md` |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P32](#p32)** · <sub>14/12 15:20</sub><br>Une seule estimation de jetons par prompt au lieu de quatre ; écrire dans le journal que tout est commité et poussé. | 🔵 **Bon**<br>Deux consignes courtes et précises. **Limite :** le journal a affirmé « commité et poussé » avant que le commit existe (vrai depuis `4a18ff4`). | ≈ 38 | `4a18ff4` (15:23) — `journal.md` + `README.md`, +174 / −59 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P33](#p33)** · <sub>14/12 15:23</sub><br>Mettre l'application en ligne sur un hébergeur gratuit, sans modifier le code ; puis réponse : « je veux publier gratuitement, sans mettre ma carte bancaire ». | 🟡 **Moyen**<br>Objectif clair. **Limites :** la contrainte « sans carte » n'arrive qu'après la recherche de l'IA ; gratuit + sans carte + sans modifier le code se sont révélés incompatibles (base MySQL). | ≈ 52 | — (aucune modification) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | `a148be9` (15:30) — `journal.md` (P32 à P34) ; le code de l'étape 3 est dans le commit de P35 |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P35](#p35)** · <sub>14/12 15:31</sub><br>« fait tout en un seul commit, go » : feu vert pour le plan de l'étape 3 (passage de MySQL au JSON), en un seul commit. | 🟡 **Moyen**<br>Feu vert clair et rapide. **Limites :** les trois questions du plan (remise à zéro sur Render, adaptation des tests d'intégration, suppressions) sont acceptées sans être reprises ; un seul commit pour toute l'étape va contre sa propre règle « une sous-étape = un commit », ce qui rend le changement moins lisible pour le correcteur. | ≈ 8 | `21438d7` (15:52) — commit unique de l'étape 3, `feat: replace MySQL with a JSON file store and prepare free hosting on Render` |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P36](#p36)** · <sub>14/12 15:51</sub><br>S'étonne qu'une réservation soit « Validée » tout de suite : le gestionnaire ne doit-il pas valider avant ? | 🔵 **Bon**<br>Bon réflexe de testeur : il signale ce qui lui semble anormal, en recopiant le message exact. **Limite :** ne dit pas quelle ressource a été réservée (l'IA a dû expliquer la règle R2 pour les trois cas). | ≈ 26 | — (question, aucune modification) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P37](#p37)** · <sub>14/12 15:53</sub><br>« Je veux publier mon site sur ca : https://vercel.com/ » | 🟡 **Moyen**<br>Choix d'hébergeur clair. **Limite :** arrive juste après le commit préparé pour Render, sans dire pourquoi Render ne convient pas ; Vercel ne garde pas les fichiers, ce qui a demandé de revoir le stockage. | ≈ 13 | — (question posée par l'IA) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P38](#p38)** · <sub>14/12 15:58</sub><br>« choisi la meilleure, je veux héberger mon site avec des données stockées » : laisse l'IA choisir entre les options Vercel. | 🔵 **Bon**<br>Objectif clair (données conservées en ligne), qui suffit à trancher : Vercel + Upstash Redis. **Limite :** délègue le choix d'une nouvelle dépendance (`@upstash/redis`) sans la nommer ; l'accord est implicite. | ≈ 18 | ✅ commit de l'étape 3 bis<br><sub>`feat: store the JSON data in Upstash Redis to host on Vercel`</sub> |
+| Auteur | Outil, modèle, effort | Ce que j'ai demandé | Verdict et raison | Jetons<br><sub>total estimé ³</sub> | Temps ⁴ | Commit |
+|:--|:--|:--|:--|:--|:--|:--|
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P1](#p1)** · <sub>30/11 23:51</sub><br>Cahier des charges complet : rôle de l'IA, objectif, stack imposée, rôles, tables USERS/ROLES, règles R1–R7, cas limites, architecture, autonomie, règles de vérification, découpage en étapes 0 → finale, format de compte rendu. | 🟢 **Très bon**<br>Structuré, règles numérotées, critères de validation pour chaque étape, format de réponse imposé : l'IA peut avancer par petites étapes vérifiables. **Limites :** contradiction « tu fais les commits » / « je ferais le commit » ; mode d'envoi du mail non précisé ; aucune règle de mot de passe ; beaucoup de cas non prévus, d'où 10 questions à l'étape 0. | ≈ 4 200 | ≈ 6 min | — (étape 0 : plan sans code) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P2](#p2)** · <sub>30/11 23:57</sub><br>Réponses aux 10 questions de l'étape 0 (statuts en anglais, rôles et comptes en SQL, début dans le passé refusé, durée 5 min à 10 h, pas de chevauchement pour un même utilisateur…). | 🔵 **Bon**<br>Réponse point par point, avec des valeurs chiffrées. **Limite :** « Selon ce qui est deja dit, sans plus » est ambigu ; l'IA a dû redemander confirmation. | ≈ 460 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P3](#p3)** · <sub>30/11 23:58</sub><br>« Oui tout est bon, OK » : valide les 3 confirmations et le plan. | 🔵 **Bon**<br>Validation explicite ; les trois points étaient listés par l'IA, pas besoin de les répéter. | ≈ 5 | ≈ 5 min | `0b564a0` (01/12 00:03) — étape 1.1, 20 fichiers, +3 102 lignes |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P4](#p4)** · <sub>01/12 09:02</sub><br>« OK », puis réponses aux questions : script Node pour les migrations, MySQL 9.7.4 LTS. | 🔵 **Bon**<br>Validation de l'étape et choix rapides (options recommandées). | ≈ 15 | ≈ 16 min | `a6ea3a9` (09:15) — étape 1.2, 17 fichiers, +345 / −11 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P5](#p5)** · <sub>09:18</sub><br>« OK », et reproche : les commandes pour faire tourner l'app (docker compose) manquaient ; veut les commandes à taper, pas des commandes de vérification. | 🟢 **Très bon**<br>Retour précis et actionnable, devenu une règle permanente (section « Commandes à taper »). **Limite :** ce besoin aurait pu figurer dès P1. | ≈ 60 | ≈ 11 min | `71e3ce8` (09:28) — 1.3 phase rouge, 20 fichiers, +758 / −1 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P6](#p6)** · <sub>09:29</sub><br>« OK » (phase rouge vue, passer au vert). | 🔵 **Bon**<br>Respect du TDD imposé : tests en échec vus avant le code. | ≈ 1 | ≈ 3 min | `de22d0f` (09:32) — 1.3 phase verte, 10 fichiers, +215 / −18 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P7](#p7)** · <sub>09:32</sub><br>« OK », puis réponses : recréer la base de test à chaque lancement, couche service testable, `npm test` = unitaires seulement. | 🔵 **Bon**<br>Trois décisions d'architecture tranchées sans ambiguïté. | ≈ 20 | ≈ 10 min | `6293cf6` (09:42) — 1.4, 32 fichiers, +821 / −16 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P8](#p8)** · <sub>09:42</sub><br>« En me connectant, rien ne fonctionne, j'ai Access denied pour tout le monde. Mais OK pour continuer » | 🔴 **Faible**<br>Valide une étape alors que l'application ne marche pas chez lui, contre sa propre règle « je vérifie avant de dire OK ». Aucun message complet ni log : l'IA a dû deviner (et s'est trompée sur la cause). | ≈ 25 | ≈ 11 min | `cd2a9cd` (10:18) — 1.5, 27 fichiers, +1 156 / −25 (commité après P14) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P9](#p9)** · <sub>09:53</sub><br>Réclame les identifiants du seed et les commandes pour détruire Docker et tout refaire. | 🟡 **Moyen**<br>Reproche légitime (identifiants pas donnés visiblement) et demande claire. **Limite :** demande une commande destructrice sans diagnostic préalable ; la vraie cause n'était pas les données. | ≈ 40 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P10](#p10)** · <sub>09:54</sub><br>Capture d'écran « connect ECONNREFUSED 127.0.0.1:3306 » + le message d'erreur. | 🔵 **Bon**<br>Erreur exacte et pile d'appels : diagnostic immédiat (MySQL arrêté). | ≈ 1 610 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P11](#p11)** · <sub>09:55</sub><br>Sortie complète du terminal (`docker compose ps`, `up`, `logs`). | 🟢 **Très bon**<br>Log complet ; il contient la vraie cause (« bad interpreter: Permission denied »). | ≈ 1 350 | ≈ 2 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P12](#p12)** · <sub>09:57</sub><br>Capture d'écran seule (même erreur ECONNREFUSED, fenêtre Chrome « Enregistrer le mot de passe »), sans texte. | 🔴 **Faible**<br>Aucune information nouvelle ni sortie de commande : la capture ne dit pas ce qui a été fait. | ≈ 1 600 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P13](#p13)** · <sub>09:58</sub><br>Sortie complète du bloc de diagnostic demandé (droits, chmod, down -v, up, ps, logs). | 🟢 **Très bon**<br>Exactement les commandes demandées, sortie intégrale : a prouvé que le premier correctif de l'IA ne suffisait pas. | ≈ 1 480 | ≈ 8 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P14](#p14)** · <sub>10:06</sub><br>« Ca fonctionne, donc OK, etape suivante », puis réponse : interdire de modifier TP / type / validation d'une ressource qui a des réservations actives (D16). | 🔵 **Bon**<br>Validation après vérification réelle, décision métier claire. | ≈ 15 | ≈ 13 min | `249a397` (10:24) — 1.6, 34 fichiers, +1 771 / −17 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P15](#p15)** · <sub>10:19</sub><br>« OK » (dépôt de l'étape 1.6). | 🔵 **Bon** | ≈ 1 | ≈ 4 min | (dépôt de `249a397`) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P16](#p16)** · <sub>10:23</sub><br>« Je veux que ca soit visuellement encore plus beau, là ya rien » | 🟡 **Moyen**<br>Besoin réel, mais aucun critère (style, références, couleurs, priorités) : l'IA a choisi seule toute l'identité visuelle. | ≈ 15 | ≈ 15 min | `68497ff` (10:43) — 1.7, 56 fichiers, +1 697 / −574 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P17](#p17)** · <sub>10:38</sub><br>« OK », puis réponses : Route Handler pour l'export, CSV compatible Excel FR. | 🔵 **Bon** | ≈ 15 | ≈ 6 min | `67b06b8` (10:46) — 1.8, 12 fichiers, +318 / −46 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P18](#p18)** · <sub>10:44</sub><br>« OK » (dépôt de l'étape 1.8). | 🔵 **Bon** | ≈ 1 | ≈ 2 min | (dépôt de `67b06b8`) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P19](#p19)** · <sub>10:46</sub><br>« OK », puis réponses : nodemailer + Gmail, profil = nom/prénom/e-mail, mot de passe 8 à 72 caractères, sessions laissées ouvertes ; texte libre : propose de donner son mot de passe Google à l'IA. | 🟡 **Moyen**<br>Décisions claires. **Risque :** proposer de donner un mot de passe dans le chat (l'IA a refusé et fait mettre la clé dans `.env`). | ≈ 60 | ≈ 27 min | `1e460a2` (11:20) — 2.1, 32 fichiers, +817 / −7 (commité après P22) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P20](#p20)** · <sub>11:13</sub><br>Capture de l'erreur Google + « Ca marche pas, j'aime pas, trouve une alternative » | 🟡 **Moyen**<br>Erreur montrée. **Limite :** aucune contrainte donnée (gratuit ? n'importe quel destinataire ? sans entreprise ?), d'où deux mauvaises alternatives ensuite. | ≈ 1 612 | ≈ 3 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P21](#p21)** · <sub>11:16</sub><br>« pour ca, il faut une organisation, j'en ai pas, trouve le plus simple possible, une idée » | 🟡 **Moyen**<br>Ajoute une contrainte, mais fondée sur un malentendu (le champ « organisation » de Brevo est libre) ; « le plus simple » sans dire l'objectif (écrire à toutes les adresses) → Resend, qui a échoué. | ≈ 20 | ≈ 4 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P22](#p22)** · <sub>11:20</sub><br>« OK » (2.1 validée, passer à 2.2). | 🔵 **Bon** | ≈ 1 | ≈ 8 min | `480518d` (11:28) — 2.2, 19 fichiers, +588 / −7 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P23](#p23)** · <sub>11:28</sub><br>A mis son adresse sur le compte enseignant, a demandé un lien, n'a rien reçu. | 🔵 **Bon**<br>Contexte précis (quel compte, quelle action). **Limite :** pas de message d'erreur ni de log du terminal. | ≈ 40 | ≈ 2 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P24](#p24)** · <sub>11:30</sub><br>Erreur complète « 550 You can only send testing emails… » + « L'objectif est d'envoyer un email à toute les adresse mail possibles », puis choix : Brevo. | 🟢 **Très bon**<br>Erreur exacte **et** objectif explicite : la bonne solution est trouvée tout de suite. C'est ce qui manquait à P20. | ≈ 185 | ≈ 3 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P25](#p25)** · <sub>11:33</sub><br>Capture du tableau de bord Brevo, sans texte. | 🟡 **Moyen**<br>On devine la question (« où cliquer ? ») mais elle n'est pas posée. | ≈ 1 600 | ≈ 6 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P26](#p26)** · <sub>11:39</sub><br>« Ca fonctionne, c'est ok ! » (envoi réel via Brevo vérifié). | 🔵 **Bon**<br>Validation après test réel. | ≈ 6 | ≈ 4 min | `08e27f6` (11:42) — docs Brevo, 5 fichiers, +30 / −26 ; `a9e715d` (11:56) — 2.3, 5 fichiers, +78 / −13 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P27](#p27)** · <sub>11:43</sub><br>Étape finale + nouveau fichier : historique complet de tous ses prompts, mot pour mot, avec un résumé de ce que l'IA a fait. | 🔵 **Bon**<br>Exigence d'exhaustivité explicite. **Limite :** deux gros livrables dans un seul prompt. | ≈ 60 | ≈ 17 min | `1bfe4fb` (11:56) — 2 fichiers, +953 / −1 |
+| Enzo Bourgade | 🛠️ Git, à la main<br><sub>sans IA</sub> | **Commit sans prompt** · <sub>11:56</sub><br>Suppression des 4 captures `Claude outputs/*.png`. | 🟠 **À améliorer**<br>Message hors convention imposée (« delete picture » au lieu de `chore: remove screenshots`), suppression non notée dans le journal. | — | — | `716e686` (11:56) — 4 fichiers supprimés |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P28](#p28)** · <sub>12:00</sub><br>Vider la table des utilisateurs et créer 3 comptes (enseignant peakthedev@gmail.com, gestionnaire gestionnaire@gmail.com, étudiant etudiant@gmail.com, mot de passe « test »), puis réponses : modifier les comptes en place, garder « test ». | 🟡 **Moyen**<br>Données précises. **Limites :** « vider la table » est impossible (réservations, sessions et historique en ajout seul pointent vers les comptes) ; « test » contredit sa propre règle de 8 caractères ; noms et prénoms non donnés. Exception assumée et notée (D25). | ≈ 60 | ≈ 4 min | `c1d9c70` (12:05) — avec P29 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P29](#p29)** · <sub>12:04</sub><br>Capture d'écran + « Retire le petit N en bas à gauche de mo nécran » | 🔵 **Bon**<br>Court, visuel, sans ambiguïté. | ≈ 1 615 | ≈ 1 min | `c1d9c70` (12:05) — `next.config.ts` + `JOURNAL.md` (D25), +2 lignes |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P30](#p30)** · <sub>14/12 14:30</sub><br>Journaliser tous les prompts mot pour mot, chaque commit et chaque modification, dans un tableau aux colonnes imposées, avec les jetons ; puis réponses : fichier `JOURNAL_PROMPTS.md`, jetons estimés, tout réunir dans un seul md sauf `CLAUDE.md`. | 🔵 **Bon**<br>Colonnes imposées, objectif d'évaluation explicite. **Limites :** « journal.md » aurait écrasé `JOURNAL.md` (Mac insensible à la casse) ; les jetons par prompt et l'effort ne sont pas mesurables par l'IA ; « tout réunir » laisse à interpréter le sort des autres fichiers. | ≈ 170 | ≈ 43 min | `f8fbf9b` (14/12 14:36) — 4 fichiers, +1 323 / −1 152 (`JOURNAL_PROMPTS.md` créé, `JOURNAL.md` et `HISTORIQUE_PROMPTS.md` fusionnés dedans) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | ≈ 7 min | `4a18ff4` (14/12 15:23) — `journal.md` créé (renommage de `JOURNAL_PROMPTS.md`), `README.md` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P32](#p32)** · <sub>14/12 15:20</sub><br>Une seule estimation de jetons par prompt au lieu de quatre ; écrire dans le journal que tout est commité et poussé. | 🔵 **Bon**<br>Deux consignes courtes et précises. **Limite :** le journal a affirmé « commité et poussé » avant que le commit existe (vrai depuis `4a18ff4`). | ≈ 38 | ≈ 3 min | `4a18ff4` (15:23) — `journal.md` + `README.md`, +174 / −59 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P33](#p33)** · <sub>14/12 15:23</sub><br>Mettre l'application en ligne sur un hébergeur gratuit, sans modifier le code ; puis réponse : « je veux publier gratuitement, sans mettre ma carte bancaire ». | 🟡 **Moyen**<br>Objectif clair. **Limites :** la contrainte « sans carte » n'arrive qu'après la recherche de l'IA ; gratuit + sans carte + sans modifier le code se sont révélés incompatibles (base MySQL). | ≈ 52 | ≈ 6 min | — (aucune modification) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | ≈ 2 min | `a148be9` (15:30) — `journal.md` (P32 à P34) ; le code de l'étape 3 est dans le commit de P35 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P35](#p35)** · <sub>14/12 15:31</sub><br>« fait tout en un seul commit, go » : feu vert pour le plan de l'étape 3 (passage de MySQL au JSON), en un seul commit. | 🟡 **Moyen**<br>Feu vert clair et rapide. **Limites :** les trois questions du plan (remise à zéro sur Render, adaptation des tests d'intégration, suppressions) sont acceptées sans être reprises ; un seul commit pour toute l'étape va contre sa propre règle « une sous-étape = un commit », ce qui rend le changement moins lisible pour le correcteur. | ≈ 8 | ≈ 20 min | `21438d7` (15:52) — commit unique de l'étape 3, `feat: replace MySQL with a JSON file store and prepare free hosting on Render` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P36](#p36)** · <sub>14/12 15:51</sub><br>S'étonne qu'une réservation soit « Validée » tout de suite : le gestionnaire ne doit-il pas valider avant ? | 🔵 **Bon**<br>Bon réflexe de testeur : il signale ce qui lui semble anormal, en recopiant le message exact. **Limite :** ne dit pas quelle ressource a été réservée (l'IA a dû expliquer la règle R2 pour les trois cas). | ≈ 26 | ≈ 2 min | — (question, aucune modification) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P37](#p37)** · <sub>14/12 15:53</sub><br>« Je veux publier mon site sur ca : https://vercel.com/ » | 🟡 **Moyen**<br>Choix d'hébergeur clair. **Limite :** arrive juste après le commit préparé pour Render, sans dire pourquoi Render ne convient pas ; Vercel ne garde pas les fichiers, ce qui a demandé de revoir le stockage. | ≈ 13 | ≈ 5 min | — (question posée par l'IA) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P38](#p38)** · <sub>14/12 15:58</sub><br>« choisi la meilleure, je veux héberger mon site avec des données stockées » : laisse l'IA choisir entre les options Vercel. | 🔵 **Bon**<br>Objectif clair (données conservées en ligne), qui suffit à trancher : Vercel + Upstash Redis. **Limite :** délègue le choix d'une nouvelle dépendance (`@upstash/redis`) sans la nommer ; l'accord est implicite. | ≈ 18 | ≈ 7 min | `b7f81cd` (16:05) — `feat: store the JSON data in Upstash Redis to host on Vercel` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P39](#p39)** · <sub>14/12 16:12</sub><br>Capture seule de la page Vercel « Choose a Plan » (Hobby coché, champ Team Name vide). | 🟡 **Moyen**<br>Bon réflexe de vérifier avant de choisir une offre, mais aucune question : l'IA devine ce qui bloque. | ≈ 1 600 | < 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P40](#p40)** · <sub>14/12 16:12</sub><br>Capture de la page Vercel « Onboard Your Agent » + « Je fais quoi ? Je vais ou, guide moi ». | 🔵 **Bon**<br>Demande claire avec la capture de l’écran exact. | ≈ 1 609 | ≈ 2 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P41](#p41)** · <sub>14/12 16:14</sub><br>Capture seule de la page « New Project » (import du dépôt, variables d’environnement). | 🟡 **Moyen**<br>Capture utile mais sans question. | ≈ 1 600 | ≈ 4 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P42](#p42)** · <sub>14/12 16:18</sub><br>Colle `.env.example` et demande « J'ai tout ca à mettre non ? ». | 🔵 **Bon**<br>Vérifie avant d’agir, et colle le modèle sans secret (pas le vrai `.env`). **Limite :** confond le modèle et le fichier des vraies valeurs. | ≈ 303 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P43](#p43)** · <sub>14/12 16:19</sub><br>Capture des 5 variables SMTP saisies sur Vercel (valeurs masquées) + « COmme ca ? ». | 🔵 **Bon**<br>Fait valider avant de lancer, sans montrer les secrets. | ≈ 1 602 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P44](#p44)** · <sub>14/12 16:20</sub><br>Capture seule : projet créé, intégration « Upstash for Redis » proposée, bouton Deploy. | 🟡 **Moyen**<br>Sans question, mais au bon moment (avant de déployer). | ≈ 1 600 | ≈ 1 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P45](#p45)** · <sub>14/12 16:21</sub><br>Capture seule de la configuration Upstash (région, éviction, offres Free / payantes). | 🟡 **Moyen**<br>Vérifie avant de choisir l’offre ; sans question. | ≈ 1 600 | ≈ 2 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P46](#p46)** · <sub>14/12 16:23</sub><br>Capture seule de la confirmation Upstash (offre Free, région fra1) avant « Create ». | 🟡 **Moyen**<br>Vérifie avant de créer ; sans question. | ≈ 1 600 | ≈ 3 min | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P47](#p47)** · <sub>14/12 16:26</sub><br>Capture seule « Deployed to Production » : la page de connexion de Bookademy s'affiche sur Vercel. | 🔵 **Bon**<br>Preuve du résultat. **Limite :** le test de connexion en ligne n’est pas rapporté. | ≈ 1 600 | — | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P48](#p48)** · <sub>14/12 23:55</sub><br>Capture des « Livrables communs » du cours + « Je veux ca, en doc dans le projet », puis choix : brouillon du bilan à retoucher. | 🟡 **Moyen**<br>Donne enfin l’énoncé exact des livrables. **Limites :** arrive en fin de projet alors que le carnet de bord exigeait une colonne « temps » dès le début ; « je veux ça » ne précise pas la forme ; contredit la règle de P1 « c’est moi qui rédige le bilan » (tranché par la question de l’IA). | ≈ 1 608 | en cours | ✅ commit des livrables<br><sub>`docs: add the five course deliverables (deliverables index, tool choices, time column, draft report)`</sub> |
 
 **Notes**
 
 1. **Modèle.** Claude Opus 5.5 est le modèle sélectionné dans la conversation au moment de la rédaction de ce journal. L'interface permet de changer de modèle en cours de route ; l'IA ne peut pas vérifier après coup quel modèle a répondu à chaque prompt.
 2. **Effort.** Le niveau d'effort (de réflexion) de chaque réponse n'est pas affiché dans la conversation : il n'est pas indiqué plutôt qu'inventé.
 3. **Jetons.** Une seule valeur par prompt : une **estimation du total**, faite à partir de la taille du prompt de l'utilisateur (texte : nombre de caractères ÷ 4 ; capture d'écran : ≈ 1 600 jetons). Aucune mesure par prompt n'est disponible, et cette estimation ne compte pas le contexte relu à chaque tour (instructions, fichiers, historique) ni les réponses de l'IA, qui représentent en réalité l'essentiel de la consommation. La **seule mesure réelle** couvre la fin de la conversation, depuis son dernier résumé automatique, en total cumulé : **fin de P27, P28, P29 et début de P30** (22 requêtes) : entrée 48 · sortie 18 301 · cache lu 4 800 230 · cache écrit 121 925 ; **fin de P27, P28, P29 et début de P31** (21 requêtes, P30 et P31 partant du même point de la conversation) : entrée 46 · sortie 17 303 · cache lu 4 560 643 · cache écrit 112 564. Sur cette période, environ 59 % du coût venait des instructions et du contexte relus à chaque tour, 14 % des commandes du terminal et 10 % de l'écriture de fichiers. Une réponse antérieure n'a aucune mesure enregistrée.
+4. **Temps.** Durée entre ce prompt et le prompt suivant (ou le commit de l'étape, s'il arrive avant). Elle comprend la réponse de l'IA **et** les vérifications de l'utilisateur. Les pauses (nuit, après-midi du 1er au 14/12, soirée du 14/12) ne sont pas comptées : « — ». Calculée à partir des heures des messages et des commits, pas mesurée par un outil.
 
 <a id="bilan"></a>
 
@@ -119,7 +130,8 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | `4a18ff4` | 14/12 15:23 | docs: add journal.md (one row per prompt, commits, tokens, full prompt texts) | 2 fichiers, +174 / −59 | P31, P32 |
 | `a148be9` | 14/12 15:30 | docs: log prompts 32 to 34 in the journal | `journal.md` | P34 |
 | `21438d7` | 14/12 15:52 | feat: replace MySQL with a JSON file store and prepare free hosting on Render | code, tests, docs ; MySQL, Docker et migrations retirés | P35 |
-| ✅ commit de l'étape 3 bis | 14/12 | feat: store the JSON data in Upstash Redis to host on Vercel | stockage Upstash, 2 tests, docs | P37, P38 |
+| `b7f81cd` | 14/12 16:05 | feat: store the JSON data in Upstash Redis to host on Vercel | stockage Upstash, 2 tests, docs | P37, P38 |
+| ✅ commit des livrables | 14/12 | docs: add the five course deliverables (deliverables index, tool choices, time column, draft report) | `LIVRABLES.md`, `BILAN.md`, `CLAUDE.md`, `journal.md` | P48 |
 
 <a id="annexe-a"></a>
 
@@ -1241,6 +1253,183 @@ choisi la meilleure, je veux héberger mon site avec des données stockées
 
 ---
 
+<a id="p39"></a>
+
+### Prompt 39 — 14/12/2026, 16 h 12
+
+Pièce jointe : **capture d'écran** (page Vercel « Choose a Plan » : « I'm working on personal projects » / Hobby coché, champ « Team Name » vide, bouton « Continue ») — aucun texte tapé).
+
+
+#### Ce que l'IA a fait
+
+- Conseillé de garder l'offre Hobby (gratuite) et de mettre n'importe quel nom d'équipe ; s'arrêter si une carte bancaire est demandée.
+
+---
+
+<a id="p40"></a>
+
+### Prompt 40 — 14/12/2026, 16 h 12
+
+Pièce jointe : **capture d'écran** (page Vercel « Onboard Your Agent » avec le bouton « Start Building » et un bandeau de cookies).
+
+~~~~text
+Je fais quoi ? Je vais ou, guide moi
+~~~~
+
+#### Ce que l'IA a fait
+
+- Expliqué que la page « Onboard Your Agent » ne servait pas, conseillé de refuser les cookies de suivi, rappelé de pousser le code, puis guidé vers l'import du dépôt GitHub (« Start Building » ou vercel.com/new).
+
+---
+
+<a id="p41"></a>
+
+### Prompt 41 — 14/12/2026, 16 h 14
+
+Pièce jointe : **capture d'écran** (page Vercel « New Project » : import de `peakthedev-art/Bookademy` (branche `main`), « Build and Output Settings », « Environment Variables », bouton « Create Project ») — aucun texte tapé).
+
+
+#### Ce que l'IA a fait
+
+- Validé les réglages (équipe Hobby, nom `bookademy`, Root Directory `./`, preset Next.js) et listé les 5 variables SMTP à ajouter, sans `APP_BASE_URL` pour l'instant ; proposé d'ajouter Upstash dans « Optional Integrations ».
+
+---
+
+<a id="p42"></a>
+
+### Prompt 42 — 14/12/2026, 16 h 18
+
+~~~~text
+# Copier ce fichier en .env puis remplir les valeurs.
+
+# Fichier JSON où l'application garde ses données (créé au premier lancement à partir de data/seed.json).
+# Facultatif : par défaut data/store.json. Supprimer ce fichier remet les données à zéro.
+# DATA_FILE=data/store.json
+
+# En ligne seulement (Vercel) : stockage du document JSON dans Upstash Redis.
+# Laissées vides en local, les données restent dans le fichier ci-dessus.
+# Sur Vercel, l'intégration Upstash crée à la place KV_REST_API_URL et KV_REST_API_TOKEN (acceptées aussi).
+# UPSTASH_REDIS_REST_URL=
+# UPSTASH_REDIS_REST_TOKEN=
+
+# Adresse de l'application (utilisée dans les liens envoyés par e-mail)
+APP_BASE_URL=http://localhost:3000
+
+# Envoi des e-mails (mot de passe oublié) via le relais SMTP de Brevo (gratuit, 300 mails/jour, toutes adresses)
+# SMTP_USER : l'identifiant « Login » affiché dans Brevo > SMTP & API > onglet SMTP
+# SMTP_PASSWORD : une clé SMTP générée dans ce même onglet (pas une clé API)
+# MAIL_FROM : l'adresse expéditrice, validée dans Brevo > Expéditeurs
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_USER=ton_login@smtp-brevo.com
+SMTP_PASSWORD=change_me
+MAIL_FROM=ton.adresse@gmail.com
+
+
+
+J'ai tout ca à mettre non ?
+~~~~
+
+#### Ce que l'IA a fait
+
+- Expliqué que c'était le modèle `.env.example` (valeurs factices) et quelles variables mettre sur Vercel : seulement les 5 variables SMTP, avec les vraies valeurs du `.env` ; ni `DATA_FILE`, ni les variables Upstash (créées par Vercel), ni `APP_BASE_URL` pour l'instant. Rappelé de ne pas coller le `.env` dans le chat.
+
+---
+
+<a id="p43"></a>
+
+### Prompt 43 — 14/12/2026, 16 h 19
+
+Pièce jointe : **capture d'écran** (formulaire Vercel avec `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` et `MAIL_FROM` saisis, valeurs masquées, environnements « Production and Preview »).
+
+~~~~text
+COmme ca ?
+~~~~
+
+#### Ce que l'IA a fait
+
+- Confirmé la saisie et fait vérifier deux points : pas de retour à la ligne dans `SMTP_PASSWORD`, présence de `SMTP_HOST`.
+
+---
+
+<a id="p44"></a>
+
+### Prompt 44 — 14/12/2026, 16 h 20
+
+Pièce jointe : **capture d'écran** (projet « bookademy » créé ; « Optional Integrations » propose « Upstash for Redis — Redis Compatible Database » avec un bouton « Add » ; bouton « Deploy ») — aucun texte tapé).
+
+
+#### Ce que l'IA a fait
+
+- Guidé l'ajout d'« Upstash for Redis » (offre Free, région Francfort), puis le déploiement.
+
+---
+
+<a id="p45"></a>
+
+### Prompt 45 — 14/12/2026, 16 h 21
+
+Pièce jointe : **capture d'écran** (fenêtre « Install Integration » d'Upstash : Primary Region « Frankfurt, Germany (West) », Read Regions, Eviction, Prod Pack (+$200 per month, paid plans only), offres « Free » et « Pay As You Go ») — aucun texte tapé).
+
+
+#### Ce que l'IA a fait
+
+- Indiqué les bons réglages : région Frankfurt, pas de régions de lecture, Eviction et Prod Pack désactivés, offre **Free** (pas « Pay As You Go »).
+
+---
+
+<a id="p46"></a>
+
+### Prompt 46 — 14/12/2026, 16 h 23
+
+Pièce jointe : **capture d'écran** (étape « Confirmation » d'Upstash : Resource Name `upstash-kv-citrine-cave`, Primary Region fra1, Prod Pack False, Eviction False, offre Free, boutons « Back » et « Create ») — aucun texte tapé).
+
+
+#### Ce que l'IA a fait
+
+- Confirmé le récapitulatif (offre Free, 500 000 commandes par mois, 250 Mo, région fra1), conseillé de renommer la base `bookademy`, puis « Create » et « Deploy ».
+
+---
+
+<a id="p47"></a>
+
+### Prompt 47 — 14/12/2026, 16 h 26
+
+Pièce jointe : **capture d'écran** (« Deployed to Production » : « You deployed a new project to PeakTheDev in 30 seconds », aperçu de la page de connexion de Bookademy, boutons « Visit » et « Continue to Project »).
+
+
+#### Ce que l'IA a fait
+
+- Fait tester la connexion en ligne et ajouter `APP_BASE_URL` (adresse donnée par Vercel), vérifier les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN`, puis redéployer ; proposé un test complet (réservation de la Salle B202, validation par le gestionnaire).
+
+---
+
+<a id="p48"></a>
+
+### Prompt 48 — 14/12/2026, 23 h 55
+
+Pièce jointe : **capture d'écran** (tableau « Livrables communs » de l'énoncé : Dépôt Git, Configuration IA, Carnet de bord IA, Bilan critique, Application, avec le contenu attendu de chacun).
+
+~~~~text
+Je veux ca, en doc dans le projet
+~~~~
+
+#### Question posée par l'IA et réponse de l'utilisateur
+
+> Pour le « Bilan critique » (1 à 2 pages : ce que l'IA a apporté, ses erreurs, ce que tu referais autrement) : au début du projet tu avais dit « c'est moi qui rédige BILAN.md ». Je fais comment ?
+
+Réponse : **Brouillon à retoucher (Recommandé)**
+
+#### Ce que l'IA a fait
+
+- Vérifié l'état du dépôt (tout commité, 21 commits, un seul auteur).
+- Créé `LIVRABLES.md` : les cinq livrables communs et où les trouver dans le projet.
+- Ajouté à `CLAUDE.md` la justification du choix des outils (outil d'IA et outils du projet), à partir des décisions du journal.
+- Ajouté la colonne « Temps » au carnet de bord (note 4) et les prompts P39 à P48.
+- Rédigé `BILAN.md` en brouillon (ce que l'IA a apporté, ses erreurs, pistes pour faire autrement), à relire et réécrire par l'utilisateur.
+
+---
+
 ### Résumé global (au 01/12, 11 h 56) de ce que l'IA a fait
 
 **Le produit.** Bookademy, application Next.js 16 (App Router, Server Actions) + TypeScript 7 strict + MySQL 9.7 (Docker) + mysql2 sans ORM + bcrypt + Vitest + CSS Modules, avec une seule dépendance ajoutée sur accord (nodemailer) :
@@ -1293,7 +1482,7 @@ choisi la meilleure, je veux héberger mon site avec des données stockées
 #### Ne fonctionne pas
 - (Jusqu'au 13/12) En mode `npm run dev`, quand MySQL était arrêté, Next.js affichait son panneau d'erreur de développement par-dessus la page « Le service ne répond pas ». Sans base de données depuis l'étape 3, ce cas n'existe plus.
 - (Jusqu'au 13/12) Les tests de l'IA tournaient sur MySQL 8.0.46, l'application de l'utilisateur sur MySQL 9.7.4. Depuis l'étape 3, il n'y a plus de MySQL.
-- Étape 3 : déploiement sur Vercel et branchement d'Upstash pas encore faits ni vérifiés par l'utilisateur (voir README, « Mise en ligne »). L'IA a testé avec un Redis local qui imite Upstash, pas avec un vrai compte Upstash.
+- Étape 3 : site déployé sur Vercel avec Upstash (P47 : la page de connexion s'affiche). La connexion et une réservation en ligne n'ont pas encore été rapportées par l'utilisateur ; l'IA a testé le stockage avec un Redis local qui imite Upstash, pas avec le vrai compte.
 
 - Étape finale : `typecheck` OK, 159 tests unitaires (13 fichiers) et 80 tests d'intégration (6 fichiers) passent, `build` OK. Tableau de couverture et matière brute du bilan : voir « Étape finale — vérification » en fin de journal.
 
@@ -1348,6 +1537,7 @@ Décisions de la grande étape 2 :
 | D26 | **Plus de base de données** : MySQL, Docker, migrations et `mysql2` retirés ; toutes les données dans un fichier JSON (`data/store.json`, créé à partir de `data/seed.json`), via `src/server/store/store.ts` : une opération à la fois (remplace transactions et `FOR UPDATE`), écriture sur une copie annulée en cas d'erreur, historique en ajout seul vérifié par le code (remplace les triggers). Mots de passe en bcrypt, jetons en SHA-256 | Mettre l'application en ligne gratuitement, sans carte bancaire : aucune base MySQL gratuite sans carte ne convenait (P33). Données partagées par tous acceptées : un seul testeur. Choix de l'utilisateur (P34, P35) |
 | D27 | (Remplacée par D28 pour l'hébergement) Hébergement sur **Render** (offre gratuite, sans carte) ; comptes de départ D25 dans `data/seed.json` ; tests d'intégration adaptés (mêmes scénarios et mêmes noms, seule la préparation des données change) | Un seul serveur Node (le verrou en mémoire suffit). Le disque est effacé après 15 minutes sans visite ou à chaque redéploiement : les données repartent de `data/seed.json`, accepté par l'utilisateur (P35) |
 | D28 | Hébergement sur **Vercel** (offre Hobby) ; le document JSON est rangé dans **Upstash Redis** (offre gratuite, sans carte) dès que ses variables existent, sinon dans le fichier local. Nouvelle dépendance `@upstash/redis` 1.41.1. Entre plusieurs serveurs, un enregistrement ne passe que si le numéro de version n'a pas changé depuis la lecture (script Lua), sinon l'opération est refaite | Vercel ne conserve pas les fichiers (`/tmp` propre à chaque instance, effacé). Upstash garde les données entre les déploiements, contrairement à Render. Choix de l'IA à la demande de l'utilisateur (P38 : « choisi la meilleure ») |
+| D29 | Livrables du cours réunis dans `LIVRABLES.md` ; colonne « Temps » ajoutée au carnet de bord ; justification du choix des outils ajoutée à `CLAUDE.md` ; `BILAN.md` rédigé en brouillon par l'IA, à relire et réécrire par l'utilisateur | Énoncé des livrables communs fourni en P48. Au départ (P1), le bilan devait être écrit par l'utilisateur seul ; il a choisi « brouillon à retoucher » (P48) |
 | D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
 | D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
 | D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |
@@ -1454,6 +1644,7 @@ Choix techniques de l'étape 1.1 :
 
 | Étape | Ce qui s'est passé | Correction |
 |---|---|---|
+| 3 | En testant si le Mac distingue majuscules et minuscules dans les noms de fichiers (avant de créer `journal.md`), l'IA a laissé un fichier vide `.case_test_ABC` dans le dossier du projet : elle n'avait pas le droit de supprimer et ne l'avait pas prévu | Fichier signalé, supprimé par l'utilisateur (`rm .case_test_ABC`) avant le commit |
 | 2.1 | Le premier choix d'envoi (Gmail + mot de passe d'application) n'a pas fonctionné : Google a renvoyé une erreur à la création du mot de passe d'application. L'IA n'avait pas prévu de solution de repli | Configuration SMTP rendue générique (D24) |
 | 2.1 | Deuxième proposition (Brevo) mal expliquée : l'IA n'avait pas précisé que le champ « organisation » est un simple texte, l'utilisateur a cru qu'il fallait une vraie entreprise | Passage temporaire à Resend |
 | 2.1 | Troisième proposition (Resend sans domaine) : l'IA avait signalé la limite (envoi seulement à l'adresse du compte Resend) mais n'avait pas demandé l'objectif réel (écrire à toutes les adresses). Erreur 550 au premier test | Retour à Brevo en expliquant le champ « organisation » ; aucun changement de code (configuration SMTP générique) |

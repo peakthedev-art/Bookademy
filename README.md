@@ -149,4 +149,4 @@ Scénario de test manuel (chaque message d'erreur) : `SCENARIO_TEST.md`.
 
 Export CSV (gestionnaire) : bouton « Exporter en CSV » sur la page Historique, ou `GET /manager/history/export` avec les mêmes paramètres que la page (`resourceId`, `userId`, `action`, `from`, `to`). Séparateur `;`, UTF-8 avec BOM (ouverture directe dans Excel en français).
 
-Documentation complémentaire : `CLAUDE.md` (contexte complet pour un agent) et `journal.md` (journal complet : une ligne par prompt, prompts mot pour mot, commits, décisions, erreurs corrigées, vérification finale).
+Documentation complémentaire : `LIVRABLES.md` (les cinq livrables du cours et où les trouver), `CLAUDE.md` (contexte complet pour un agent, choix des outils), `BILAN.md` (bilan critique) et `journal.md` (journal complet : une ligne par prompt, prompts mot pour mot, commits, décisions, erreurs corrigées, vérification finale).
