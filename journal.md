@@ -1,79 +1,97 @@
-# Journal complet — Bookademy
+<div align="center">
 
-Ce fichier réunit **tout** le suivi du projet en un seul document (seul `CLAUDE.md` reste à part, inchangé ; `README.md` et `SCENARIO_TEST.md` restent des documents d'usage du projet) :
+# 📘 Journal du projet Bookademy
 
-1. le tableau d'évaluation : une ligne par prompt (et par commit fait sans prompt) ;
-2. le bilan de la façon de prompter ;
-3. la liste des commits ;
-4. annexe A : tous les prompts **mot pour mot**, avec ce que l'IA a fait après chacun (ancien `HISTORIQUE_PROMPTS.md`, complété des prompts 28 à 30) ;
-5. annexe B : le journal de bord (ancien `JOURNAL.md` : état, décisions D1 à D25, erreurs de l'IA, tableau de couverture, matière du bilan).
+**Application de réservation de salles et de matériel** · Next.js · TypeScript · MySQL · Docker
 
-Projet réalisé du lundi 30/11/2026 (23 h 51) au mardi 01/12/2026 (12 h 05), puis journalisé le 14/12/2026. Heures de Paris.
+*Sujet 2 — Réservations, rôles et règles métier* · réalisé par **Enzo Bourgade** avec Claude
 
-## 1. Tableau d'évaluation des prompts
+</div>
 
-| Auteur | Outil, modèle, effort | Ce que j'ai demandé | Verdict et raison | Jetons (entrée / sortie / cache lu / cache écrit) | Commit |
-|---|---|---|---|---|---|
-| Enzo Bourgade | Claude (app, mode agent) · Opus 5.5 ¹ · effort ² | **P1 · 30/11 23:51** — Cahier des charges complet : rôle de l'IA, objectif, stack imposée, rôles, tables USERS/ROLES, règles R1–R7, cas limites, architecture, autonomie, règles de vérification, découpage en étapes 0 → finale, format de compte rendu. *(texte intégral : annexe A, P1)* | **Très bon.** Structuré, règles numérotées, critères de validation pour chaque étape, format de réponse imposé : l'IA peut avancer par petites étapes vérifiables. **Limites :** contradiction « tu fais les commits » / « je ferais le commit » ; mode d'envoi du mail non précisé ; aucune règle de mot de passe ; beaucoup de cas non prévus, d'où 10 questions à l'étape 0. | ≈ 4 200 / non mesuré / non mesuré / non mesuré | — (étape 0 : plan sans code) |
-| Enzo Bourgade | idem | **P2 · 30/11 23:57** — Réponses aux 10 questions de l'étape 0 (statuts en anglais, rôles et comptes en SQL, début dans le passé refusé, durée 5 min à 10 h, pas de chevauchement pour un même utilisateur…). | **Bon.** Réponse point par point, avec des valeurs chiffrées. **Limite :** « Selon ce qui est deja dit, sans plus » est ambigu ; l'IA a dû redemander confirmation. | ≈ 460 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P3 · 30/11 23:58** — « Oui tout est bon, OK » : valide les 3 confirmations et le plan. | **Bon.** Validation explicite ; les trois points étaient listés par l'IA, pas besoin de les répéter. | ≈ 5 / non mesuré / non mesuré / non mesuré | `0b564a0` (01/12 00:03) — étape 1.1, 20 fichiers, +3 102 lignes |
-| Enzo Bourgade | idem | **P4 · 01/12 09:02** — « OK », puis réponses aux questions : script Node pour les migrations, MySQL 9.7.4 LTS. | **Bon.** Validation de l'étape et choix rapides (options recommandées). | ≈ 15 / non mesuré / non mesuré / non mesuré | `a6ea3a9` (09:15) — étape 1.2, 17 fichiers, +345 / −11 |
-| Enzo Bourgade | idem | **P5 · 09:18** — « OK », et reproche : les commandes pour faire tourner l'app (docker compose) manquaient ; veut les commandes à taper, pas des commandes de vérification. | **Très bon.** Retour précis et actionnable, devenu une règle permanente (section « Commandes à taper »). **Limite :** ce besoin aurait pu figurer dès P1. | ≈ 60 / non mesuré / non mesuré / non mesuré | `71e3ce8` (09:28) — 1.3 phase rouge, 20 fichiers, +758 / −1 |
-| Enzo Bourgade | idem | **P6 · 09:29** — « OK » (phase rouge vue, passer au vert). | **Bon.** Respect du TDD imposé : tests en échec vus avant le code. | ≈ 1 / non mesuré / non mesuré / non mesuré | `de22d0f` (09:32) — 1.3 phase verte, 10 fichiers, +215 / −18 |
-| Enzo Bourgade | idem | **P7 · 09:32** — « OK », puis réponses : recréer la base de test à chaque lancement, couche service testable, `npm test` = unitaires seulement. | **Bon.** Trois décisions d'architecture tranchées sans ambiguïté. | ≈ 20 / non mesuré / non mesuré / non mesuré | `6293cf6` (09:42) — 1.4, 32 fichiers, +821 / −16 |
-| Enzo Bourgade | idem | **P8 · 09:42** — « En me connectant, rien ne fonctionne, j'ai Access denied pour tout le monde. Mais OK pour continuer » | **Faible.** Valide une étape alors que l'application ne marche pas chez lui, contre sa propre règle « je vérifie avant de dire OK ». Aucun message complet ni log : l'IA a dû deviner (et s'est trompée sur la cause). | ≈ 25 / non mesuré / non mesuré / non mesuré | `cd2a9cd` (10:18) — 1.5, 27 fichiers, +1 156 / −25 (commité après P14) |
-| Enzo Bourgade | idem | **P9 · 09:53** — Réclame les identifiants du seed et les commandes pour détruire Docker et tout refaire. | **Moyen.** Reproche légitime (identifiants pas donnés visiblement) et demande claire. **Limite :** demande une commande destructrice sans diagnostic préalable ; la vraie cause n'était pas les données. | ≈ 40 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P10 · 09:54** — Capture d'écran « connect ECONNREFUSED 127.0.0.1:3306 » + le message d'erreur. | **Bon.** Erreur exacte et pile d'appels : diagnostic immédiat (MySQL arrêté). | ≈ 10 + ≈ 1 600 (image) / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P11 · 09:55** — Sortie complète du terminal (`docker compose ps`, `up`, `logs`). | **Très bon.** Log complet ; il contient la vraie cause (« bad interpreter: Permission denied »). | ≈ 1 350 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P12 · 09:57** — Capture d'écran seule (même erreur ECONNREFUSED, fenêtre Chrome « Enregistrer le mot de passe »), sans texte. | **Faible.** Aucune information nouvelle ni sortie de commande : la capture ne dit pas ce qui a été fait. | ≈ 1 600 (image) / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P13 · 09:58** — Sortie complète du bloc de diagnostic demandé (droits, chmod, down -v, up, ps, logs). | **Très bon.** Exactement les commandes demandées, sortie intégrale : a prouvé que le premier correctif de l'IA ne suffisait pas. | ≈ 1 480 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P14 · 10:06** — « Ca fonctionne, donc OK, etape suivante », puis réponse : interdire de modifier TP / type / validation d'une ressource qui a des réservations actives (D16). | **Bon.** Validation après vérification réelle, décision métier claire. | ≈ 15 / non mesuré / non mesuré / non mesuré | `249a397` (10:24) — 1.6, 34 fichiers, +1 771 / −17 |
-| Enzo Bourgade | idem | **P15 · 10:19** — « OK » (dépôt de l'étape 1.6). | **Bon.** | ≈ 1 / non mesuré / non mesuré / non mesuré | (dépôt de `249a397`) |
-| Enzo Bourgade | idem | **P16 · 10:23** — « Je veux que ca soit visuellement encore plus beau, là ya rien » | **Moyen.** Besoin réel, mais aucun critère (style, références, couleurs, priorités) : l'IA a choisi seule toute l'identité visuelle. | ≈ 15 / non mesuré / non mesuré / non mesuré | `68497ff` (10:43) — 1.7, 56 fichiers, +1 697 / −574 |
-| Enzo Bourgade | idem | **P17 · 10:38** — « OK », puis réponses : Route Handler pour l'export, CSV compatible Excel FR. | **Bon.** | ≈ 15 / non mesuré / non mesuré / non mesuré | `67b06b8` (10:46) — 1.8, 12 fichiers, +318 / −46 |
-| Enzo Bourgade | idem | **P18 · 10:44** — « OK » (dépôt de l'étape 1.8). | **Bon.** | ≈ 1 / non mesuré / non mesuré / non mesuré | (dépôt de `67b06b8`) |
-| Enzo Bourgade | idem | **P19 · 10:46** — « OK », puis réponses : nodemailer + Gmail, profil = nom/prénom/e-mail, mot de passe 8 à 72 caractères, sessions laissées ouvertes ; texte libre : propose de donner son mot de passe Google à l'IA. | **Moyen.** Décisions claires. **Risque :** proposer de donner un mot de passe dans le chat (l'IA a refusé et fait mettre la clé dans `.env`). | ≈ 60 / non mesuré / non mesuré / non mesuré | `1e460a2` (11:20) — 2.1, 32 fichiers, +817 / −7 (commité après P22) |
-| Enzo Bourgade | idem | **P20 · 11:13** — Capture de l'erreur Google + « Ca marche pas, j'aime pas, trouve une alternative » | **Moyen.** Erreur montrée. **Limite :** aucune contrainte donnée (gratuit ? n'importe quel destinataire ? sans entreprise ?), d'où deux mauvaises alternatives ensuite. | ≈ 12 + ≈ 1 600 (image) / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P21 · 11:16** — « pour ca, il faut une organisation, j'en ai pas, trouve le plus simple possible, une idée » | **Moyen.** Ajoute une contrainte, mais fondée sur un malentendu (le champ « organisation » de Brevo est libre) ; « le plus simple » sans dire l'objectif (écrire à toutes les adresses) → Resend, qui a échoué. | ≈ 20 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P22 · 11:20** — « OK » (2.1 validée, passer à 2.2). | **Bon.** | ≈ 1 / non mesuré / non mesuré / non mesuré | `480518d` (11:28) — 2.2, 19 fichiers, +588 / −7 |
-| Enzo Bourgade | idem | **P23 · 11:28** — A mis son adresse sur le compte enseignant, a demandé un lien, n'a rien reçu. | **Bon.** Contexte précis (quel compte, quelle action). **Limite :** pas de message d'erreur ni de log du terminal. | ≈ 40 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P24 · 11:30** — Erreur complète « 550 You can only send testing emails… » + « L'objectif est d'envoyer un email à toute les adresse mail possibles », puis choix : Brevo. | **Très bon.** Erreur exacte **et** objectif explicite : la bonne solution est trouvée tout de suite. C'est ce qui manquait à P20. | ≈ 185 / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P25 · 11:33** — Capture du tableau de bord Brevo, sans texte. | **Moyen.** On devine la question (« où cliquer ? ») mais elle n'est pas posée. | ≈ 1 600 (image) / non mesuré / non mesuré / non mesuré | — |
-| Enzo Bourgade | idem | **P26 · 11:39** — « Ca fonctionne, c'est ok ! » (envoi réel via Brevo vérifié). | **Bon.** Validation après test réel. | ≈ 6 / non mesuré / non mesuré / non mesuré | `08e27f6` (11:42) — docs Brevo, 5 fichiers, +30 / −26 ; `a9e715d` (11:56) — 2.3, 5 fichiers, +78 / −13 |
-| Enzo Bourgade | idem | **P27 · 11:43** — Étape finale + nouveau fichier : historique complet de tous ses prompts, mot pour mot, avec un résumé de ce que l'IA a fait. | **Bon.** Exigence d'exhaustivité explicite. **Limite :** deux gros livrables dans un seul prompt. | ≈ 60 / non mesuré (voir note ³) / non mesuré / non mesuré | `1bfe4fb` (11:56) — 2 fichiers, +953 / −1 |
-| Enzo Bourgade | Git (à la main, sans IA) | **Commit sans prompt · 11:56** — Suppression des 4 captures `Claude outputs/*.png`. | **À améliorer.** Message hors convention imposée (« delete picture » au lieu de `chore: remove screenshots`), suppression non notée dans le journal. | — | `716e686` (11:56) — 4 fichiers supprimés |
-| Enzo Bourgade | Claude (app, mode agent) · Opus 5.5 ¹ · effort ² | **P28 · 12:00** — Vider la table des utilisateurs et créer 3 comptes (enseignant peakthedev@gmail.com, gestionnaire gestionnaire@gmail.com, étudiant etudiant@gmail.com, mot de passe « test »), puis réponses : modifier les comptes en place, garder « test ». | **Moyen.** Données précises. **Limites :** « vider la table » est impossible (réservations, sessions et historique en ajout seul pointent vers les comptes) ; « test » contredit sa propre règle de 8 caractères ; noms et prénoms non donnés. Exception assumée et notée (D25). | ≈ 60 / ³ / ³ / ³ | `c1d9c70` (12:05) — avec P29 |
-| Enzo Bourgade | idem | **P29 · 12:04** — Capture d'écran + « Retire le petit N en bas à gauche de mo nécran » | **Bon.** Court, visuel, sans ambiguïté. | ≈ 15 + ≈ 1 600 (image) / ³ / ³ / ³ | `c1d9c70` (12:05) — `next.config.ts` + `JOURNAL.md` (D25), +2 lignes |
-| Enzo Bourgade | idem | **P30 · 14/12 14:30** — Journaliser tous les prompts mot pour mot, chaque commit et chaque modification, dans un tableau aux colonnes imposées, avec les jetons ; puis réponses : fichier `JOURNAL_PROMPTS.md`, jetons estimés, tout réunir dans un seul md sauf `CLAUDE.md`. | **Bon.** Colonnes imposées, objectif d'évaluation explicite. **Limites :** « journal.md » aurait écrasé `JOURNAL.md` (Mac insensible à la casse) ; les jetons par prompt et l'effort ne sont pas mesurables par l'IA ; « tout réunir » laisse à interpréter le sort des autres fichiers. | ≈ 170 / ³ / ³ / ³ | à faire (voir commandes dans la réponse de l'IA) |
+---
+
+Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`.
+
+| 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
+|:--:|:--:|:--:|:--:|:--:|
+| **31** | **18** <sub>tous poussés</sub> | **159** ✅ | **80** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+
+**Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
+
+**Lecture du verdict** · 🟢 Très bon · 🔵 Bon · 🟡 Moyen · 🟠 À améliorer · 🔴 Faible — chaque verdict porte sur **la façon de prompter** et donne sa raison.
+
+<a id="tableau"></a>
+
+## 📋 Tableau des prompts
+
+<sub>Cliquer sur un numéro (P1, P2…) mène au texte intégral du prompt. CLAUDE.md, le fichier de contexte de l'agent, est à part.</sub>
+
+| Auteur | Outil, modèle, effort | Ce que j'ai demandé | Verdict et raison | Jetons<br><sub>total estimé ³</sub> | Commit |
+|:--|:--|:--|:--|:--|:--|
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P1](#p1)** · <sub>30/11 23:51</sub><br>Cahier des charges complet : rôle de l'IA, objectif, stack imposée, rôles, tables USERS/ROLES, règles R1–R7, cas limites, architecture, autonomie, règles de vérification, découpage en étapes 0 → finale, format de compte rendu. | 🟢 **Très bon**<br>Structuré, règles numérotées, critères de validation pour chaque étape, format de réponse imposé : l'IA peut avancer par petites étapes vérifiables. **Limites :** contradiction « tu fais les commits » / « je ferais le commit » ; mode d'envoi du mail non précisé ; aucune règle de mot de passe ; beaucoup de cas non prévus, d'où 10 questions à l'étape 0. | ≈ 4 200 | — (étape 0 : plan sans code) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P2](#p2)** · <sub>30/11 23:57</sub><br>Réponses aux 10 questions de l'étape 0 (statuts en anglais, rôles et comptes en SQL, début dans le passé refusé, durée 5 min à 10 h, pas de chevauchement pour un même utilisateur…). | 🔵 **Bon**<br>Réponse point par point, avec des valeurs chiffrées. **Limite :** « Selon ce qui est deja dit, sans plus » est ambigu ; l'IA a dû redemander confirmation. | ≈ 460 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P3](#p3)** · <sub>30/11 23:58</sub><br>« Oui tout est bon, OK » : valide les 3 confirmations et le plan. | 🔵 **Bon**<br>Validation explicite ; les trois points étaient listés par l'IA, pas besoin de les répéter. | ≈ 5 | `0b564a0` (01/12 00:03) — étape 1.1, 20 fichiers, +3 102 lignes |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P4](#p4)** · <sub>01/12 09:02</sub><br>« OK », puis réponses aux questions : script Node pour les migrations, MySQL 9.7.4 LTS. | 🔵 **Bon**<br>Validation de l'étape et choix rapides (options recommandées). | ≈ 15 | `a6ea3a9` (09:15) — étape 1.2, 17 fichiers, +345 / −11 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P5](#p5)** · <sub>09:18</sub><br>« OK », et reproche : les commandes pour faire tourner l'app (docker compose) manquaient ; veut les commandes à taper, pas des commandes de vérification. | 🟢 **Très bon**<br>Retour précis et actionnable, devenu une règle permanente (section « Commandes à taper »). **Limite :** ce besoin aurait pu figurer dès P1. | ≈ 60 | `71e3ce8` (09:28) — 1.3 phase rouge, 20 fichiers, +758 / −1 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P6](#p6)** · <sub>09:29</sub><br>« OK » (phase rouge vue, passer au vert). | 🔵 **Bon**<br>Respect du TDD imposé : tests en échec vus avant le code. | ≈ 1 | `de22d0f` (09:32) — 1.3 phase verte, 10 fichiers, +215 / −18 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P7](#p7)** · <sub>09:32</sub><br>« OK », puis réponses : recréer la base de test à chaque lancement, couche service testable, `npm test` = unitaires seulement. | 🔵 **Bon**<br>Trois décisions d'architecture tranchées sans ambiguïté. | ≈ 20 | `6293cf6` (09:42) — 1.4, 32 fichiers, +821 / −16 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P8](#p8)** · <sub>09:42</sub><br>« En me connectant, rien ne fonctionne, j'ai Access denied pour tout le monde. Mais OK pour continuer » | 🔴 **Faible**<br>Valide une étape alors que l'application ne marche pas chez lui, contre sa propre règle « je vérifie avant de dire OK ». Aucun message complet ni log : l'IA a dû deviner (et s'est trompée sur la cause). | ≈ 25 | `cd2a9cd` (10:18) — 1.5, 27 fichiers, +1 156 / −25 (commité après P14) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P9](#p9)** · <sub>09:53</sub><br>Réclame les identifiants du seed et les commandes pour détruire Docker et tout refaire. | 🟡 **Moyen**<br>Reproche légitime (identifiants pas donnés visiblement) et demande claire. **Limite :** demande une commande destructrice sans diagnostic préalable ; la vraie cause n'était pas les données. | ≈ 40 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P10](#p10)** · <sub>09:54</sub><br>Capture d'écran « connect ECONNREFUSED 127.0.0.1:3306 » + le message d'erreur. | 🔵 **Bon**<br>Erreur exacte et pile d'appels : diagnostic immédiat (MySQL arrêté). | ≈ 1 610 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P11](#p11)** · <sub>09:55</sub><br>Sortie complète du terminal (`docker compose ps`, `up`, `logs`). | 🟢 **Très bon**<br>Log complet ; il contient la vraie cause (« bad interpreter: Permission denied »). | ≈ 1 350 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P12](#p12)** · <sub>09:57</sub><br>Capture d'écran seule (même erreur ECONNREFUSED, fenêtre Chrome « Enregistrer le mot de passe »), sans texte. | 🔴 **Faible**<br>Aucune information nouvelle ni sortie de commande : la capture ne dit pas ce qui a été fait. | ≈ 1 600 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P13](#p13)** · <sub>09:58</sub><br>Sortie complète du bloc de diagnostic demandé (droits, chmod, down -v, up, ps, logs). | 🟢 **Très bon**<br>Exactement les commandes demandées, sortie intégrale : a prouvé que le premier correctif de l'IA ne suffisait pas. | ≈ 1 480 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P14](#p14)** · <sub>10:06</sub><br>« Ca fonctionne, donc OK, etape suivante », puis réponse : interdire de modifier TP / type / validation d'une ressource qui a des réservations actives (D16). | 🔵 **Bon**<br>Validation après vérification réelle, décision métier claire. | ≈ 15 | `249a397` (10:24) — 1.6, 34 fichiers, +1 771 / −17 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P15](#p15)** · <sub>10:19</sub><br>« OK » (dépôt de l'étape 1.6). | 🔵 **Bon** | ≈ 1 | (dépôt de `249a397`) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P16](#p16)** · <sub>10:23</sub><br>« Je veux que ca soit visuellement encore plus beau, là ya rien » | 🟡 **Moyen**<br>Besoin réel, mais aucun critère (style, références, couleurs, priorités) : l'IA a choisi seule toute l'identité visuelle. | ≈ 15 | `68497ff` (10:43) — 1.7, 56 fichiers, +1 697 / −574 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P17](#p17)** · <sub>10:38</sub><br>« OK », puis réponses : Route Handler pour l'export, CSV compatible Excel FR. | 🔵 **Bon** | ≈ 15 | `67b06b8` (10:46) — 1.8, 12 fichiers, +318 / −46 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P18](#p18)** · <sub>10:44</sub><br>« OK » (dépôt de l'étape 1.8). | 🔵 **Bon** | ≈ 1 | (dépôt de `67b06b8`) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P19](#p19)** · <sub>10:46</sub><br>« OK », puis réponses : nodemailer + Gmail, profil = nom/prénom/e-mail, mot de passe 8 à 72 caractères, sessions laissées ouvertes ; texte libre : propose de donner son mot de passe Google à l'IA. | 🟡 **Moyen**<br>Décisions claires. **Risque :** proposer de donner un mot de passe dans le chat (l'IA a refusé et fait mettre la clé dans `.env`). | ≈ 60 | `1e460a2` (11:20) — 2.1, 32 fichiers, +817 / −7 (commité après P22) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P20](#p20)** · <sub>11:13</sub><br>Capture de l'erreur Google + « Ca marche pas, j'aime pas, trouve une alternative » | 🟡 **Moyen**<br>Erreur montrée. **Limite :** aucune contrainte donnée (gratuit ? n'importe quel destinataire ? sans entreprise ?), d'où deux mauvaises alternatives ensuite. | ≈ 1 612 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P21](#p21)** · <sub>11:16</sub><br>« pour ca, il faut une organisation, j'en ai pas, trouve le plus simple possible, une idée » | 🟡 **Moyen**<br>Ajoute une contrainte, mais fondée sur un malentendu (le champ « organisation » de Brevo est libre) ; « le plus simple » sans dire l'objectif (écrire à toutes les adresses) → Resend, qui a échoué. | ≈ 20 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P22](#p22)** · <sub>11:20</sub><br>« OK » (2.1 validée, passer à 2.2). | 🔵 **Bon** | ≈ 1 | `480518d` (11:28) — 2.2, 19 fichiers, +588 / −7 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P23](#p23)** · <sub>11:28</sub><br>A mis son adresse sur le compte enseignant, a demandé un lien, n'a rien reçu. | 🔵 **Bon**<br>Contexte précis (quel compte, quelle action). **Limite :** pas de message d'erreur ni de log du terminal. | ≈ 40 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P24](#p24)** · <sub>11:30</sub><br>Erreur complète « 550 You can only send testing emails… » + « L'objectif est d'envoyer un email à toute les adresse mail possibles », puis choix : Brevo. | 🟢 **Très bon**<br>Erreur exacte **et** objectif explicite : la bonne solution est trouvée tout de suite. C'est ce qui manquait à P20. | ≈ 185 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P25](#p25)** · <sub>11:33</sub><br>Capture du tableau de bord Brevo, sans texte. | 🟡 **Moyen**<br>On devine la question (« où cliquer ? ») mais elle n'est pas posée. | ≈ 1 600 | — |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P26](#p26)** · <sub>11:39</sub><br>« Ca fonctionne, c'est ok ! » (envoi réel via Brevo vérifié). | 🔵 **Bon**<br>Validation après test réel. | ≈ 6 | `08e27f6` (11:42) — docs Brevo, 5 fichiers, +30 / −26 ; `a9e715d` (11:56) — 2.3, 5 fichiers, +78 / −13 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P27](#p27)** · <sub>11:43</sub><br>Étape finale + nouveau fichier : historique complet de tous ses prompts, mot pour mot, avec un résumé de ce que l'IA a fait. | 🔵 **Bon**<br>Exigence d'exhaustivité explicite. **Limite :** deux gros livrables dans un seul prompt. | ≈ 60 | `1bfe4fb` (11:56) — 2 fichiers, +953 / −1 |
+| Enzo Bourgade | 🛠️ Git, à la main<br><sub>sans IA</sub> | **Commit sans prompt** · <sub>11:56</sub><br>Suppression des 4 captures `Claude outputs/*.png`. | 🟠 **À améliorer**<br>Message hors convention imposée (« delete picture » au lieu de `chore: remove screenshots`), suppression non notée dans le journal. | — | `716e686` (11:56) — 4 fichiers supprimés |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P28](#p28)** · <sub>12:00</sub><br>Vider la table des utilisateurs et créer 3 comptes (enseignant peakthedev@gmail.com, gestionnaire gestionnaire@gmail.com, étudiant etudiant@gmail.com, mot de passe « test »), puis réponses : modifier les comptes en place, garder « test ». | 🟡 **Moyen**<br>Données précises. **Limites :** « vider la table » est impossible (réservations, sessions et historique en ajout seul pointent vers les comptes) ; « test » contredit sa propre règle de 8 caractères ; noms et prénoms non donnés. Exception assumée et notée (D25). | ≈ 60 | `c1d9c70` (12:05) — avec P29 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P29](#p29)** · <sub>12:04</sub><br>Capture d'écran + « Retire le petit N en bas à gauche de mo nécran » | 🔵 **Bon**<br>Court, visuel, sans ambiguïté. | ≈ 1 615 | `c1d9c70` (12:05) — `next.config.ts` + `JOURNAL.md` (D25), +2 lignes |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P30](#p30)** · <sub>14/12 14:30</sub><br>Journaliser tous les prompts mot pour mot, chaque commit et chaque modification, dans un tableau aux colonnes imposées, avec les jetons ; puis réponses : fichier `JOURNAL_PROMPTS.md`, jetons estimés, tout réunir dans un seul md sauf `CLAUDE.md`. | 🔵 **Bon**<br>Colonnes imposées, objectif d'évaluation explicite. **Limites :** « journal.md » aurait écrasé `JOURNAL.md` (Mac insensible à la casse) ; les jetons par prompt et l'effort ne sont pas mesurables par l'IA ; « tout réunir » laisse à interpréter le sort des autres fichiers. | ≈ 170 | `f8fbf9b` (14/12 14:36) — 4 fichiers, +1 323 / −1 152 (`JOURNAL_PROMPTS.md` créé, `JOURNAL.md` et `HISTORIQUE_PROMPTS.md` fusionnés dedans) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | ✅ commité et poussé<br><sub>commit qui ajoute ce `journal.md`</sub> |
 
 **Notes**
 
 1. **Modèle.** Claude Opus 5.5 est le modèle sélectionné dans la conversation au moment de la rédaction de ce journal. L'interface permet de changer de modèle en cours de route ; l'IA ne peut pas vérifier après coup quel modèle a répondu à chaque prompt.
 2. **Effort.** Le niveau d'effort (de réflexion) de chaque réponse n'est pas affiché dans la conversation : il n'est pas indiqué plutôt qu'inventé.
-3. **Jetons.** Aucune mesure par prompt n'est disponible. Les valeurs « ≈ » sont des **estimations** de la taille du prompt de l'utilisateur seulement (texte : nombre de caractères ÷ 4 ; capture d'écran : ≈ 1 600 jetons, ordre de grandeur pour une image pleine largeur). Elles ne comptent pas le contexte relu à chaque tour (instructions, fichiers, historique), qui représente en réalité l'essentiel de l'entrée. La **seule mesure réelle** couvre la fin de la conversation, depuis son dernier résumé automatique (fin de P27, P28, P29 et début de P30), en total cumulé sur 22 requêtes : **entrée 48 · sortie 18 301 · cache lu 4 800 230 · cache écrit 121 925**. Sur cette période, environ 59 % du coût venait des instructions et du contexte relus à chaque tour, 14 % des commandes du terminal et 10 % de l'écriture de fichiers. Une réponse antérieure n'a aucune mesure enregistrée.
+3. **Jetons.** Une seule valeur par prompt : une **estimation du total**, faite à partir de la taille du prompt de l'utilisateur (texte : nombre de caractères ÷ 4 ; capture d'écran : ≈ 1 600 jetons). Aucune mesure par prompt n'est disponible, et cette estimation ne compte pas le contexte relu à chaque tour (instructions, fichiers, historique) ni les réponses de l'IA, qui représentent en réalité l'essentiel de la consommation. La **seule mesure réelle** couvre la fin de la conversation, depuis son dernier résumé automatique, en total cumulé : **fin de P27, P28, P29 et début de P30** (22 requêtes) : entrée 48 · sortie 18 301 · cache lu 4 800 230 · cache écrit 121 925 ; **fin de P27, P28, P29 et début de P31** (21 requêtes, P30 et P31 partant du même point de la conversation) : entrée 46 · sortie 17 303 · cache lu 4 560 643 · cache écrit 112 564. Sur cette période, environ 59 % du coût venait des instructions et du contexte relus à chaque tour, 14 % des commandes du terminal et 10 % de l'écriture de fichiers. Une réponse antérieure n'a aucune mesure enregistrée.
 
-## 2. Bilan de la façon de prompter (constats de l'IA)
+<a id="bilan"></a>
 
-**Points forts**
+## 🧭 Bilan de la façon de prompter <sub>(constats de l'IA)</sub>
+
+### ✅ Points forts
 - Un premier prompt très complet (rôle, règles numérotées, critères de validation, format de compte rendu) qui a cadré tout le projet.
 - Une discipline tenue : validation étape par étape, un commit par sous-étape, messages au format Conventional Commits (sauf `716e686`).
 - Les meilleurs prompts de débogage contiennent la sortie complète d'une commande (P11, P13, P24) : chaque fois, la cause a été trouvée immédiatement.
 - Des retours qui deviennent des règles durables (P5 : « Commandes à taper »).
 
-**Points à améliorer**
+### ⚠️ Points à améliorer
 - Valider une étape qui ne marche pas (P8 : « rien ne fonctionne… Mais OK ») va contre la règle qu'il s'était fixée.
 - Donner l'objectif et les contraintes dès le premier message d'un problème : pour l'envoi des mails, l'objectif (« toutes les adresses ») n'est arrivé qu'au 4ᵉ message (P24), après trois solutions inadaptées.
-- Les demandes de goût (P16 « encore plus beau ») gagneraient à donner des critères ou des exemples.
+- Dire ce qui ne va pas quand on redemande une chose déjà faite (P31 refait P30 sans préciser le problème).
+- Les demandes de goût (P16 « encore plus beau », P31 « fait le beau ») gagneraient à donner des critères ou des exemples.
 - Les captures d'écran sans texte (P12, P25) obligent l'IA à deviner la question.
 - Vérifier la cohérence avec ses propres règles avant de demander (P28 : mot de passe de 4 caractères contre la règle de 8 ; table impossible à vider).
 - Ne jamais proposer de donner un mot de passe dans le chat (P19).
 
-**Chiffres** : 30 prompts (dont 8 validations courtes de type « OK », parfois suivies de réponses), 8 séries de réponses à des questions de l'IA (en plus de P2), 16 commits dont 1 fait sans l'IA, 159 tests unitaires et 80 tests d'intégration à la fin.
+<a id="commits"></a>
 
-## 3. Commits
+## 🗂️ Tous les commits
 
 | Commit | Date | Message | Volume | Prompt(s) à l'origine |
-|---|---|---|---|---|
+|:--|:--|:--|:--|:--|
 | `0b564a0` | 01/12 00:03 | chore: initialize Next.js 16 + TypeScript strict project with Vitest, README, CLAUDE.md and JOURNAL.md | 20 fichiers, +3 102 | P3 (étape 1.1) |
 | `a6ea3a9` | 01/12 09:15 | feat: add MySQL Docker setup, SQL migrations with append-only history triggers, seed and migration script | 17 fichiers, +345 / −11 | P4 (étape 1.2) |
 | `71e3ce8` | 01/12 09:28 | test: add failing unit tests for business rules R1-R4, R6, R7, C1-C3 and Paris time edge cases | 20 fichiers, +758 / −1 | P5 (1.3 rouge) |
@@ -90,11 +108,16 @@ Projet réalisé du lundi 30/11/2026 (23 h 51) au mardi 01/12/2026 (12 h 05), pu
 | `1bfe4fb` | 01/12 11:56 | docs: add final verification (coverage table, raw material for the report) and complete prompt history | 2 fichiers, +953 / −1 | P27 (étape finale) |
 | `716e686` | 01/12 11:56 | delete picture | 4 fichiers supprimés | aucun (commit fait à la main) |
 | `c1d9c70` | 01/12 12:05 | chore: hide the Next.js dev indicator | 2 fichiers, +2 | P28 (D25), P29 |
-| à faire | 14/12 | docs: merge prompt history, commits and journal into JOURNAL_PROMPTS.md | — | P30 |
+| `f8fbf9b` | 14/12 14:36 | docs: merge prompt history, commits and journal into JOURNAL_PROMPTS.md | 4 fichiers, +1 323 / −1 152 | P30 |
+| ✅ ce commit | 14/12 | ajout de `journal.md` (commité et poussé) | `journal.md` + `README.md` | P31 |
 
-## Annexe A — Tous les prompts, mot pour mot
+<a id="annexe-a"></a>
+
+## 📜 Annexe A — Tous les prompts, mot pour mot
 
 Conventions : chaque prompt est reproduit **mot pour mot**, fautes de frappe comprises, dans un bloc délimité par `~~~~` ; les réponses aux questions de l'IA sont recopiées avec la question ; les captures d'écran sont décrites ; les textes collés sont recopiés intégralement. Après chaque prompt : ce que l'IA a fait.
+
+<a id="p1"></a>
 
 ### Prompt 1 — lundi 30/11/2026, 23 h 51 — le cahier des charges
 
@@ -292,6 +315,8 @@ Ensuite, tu t'arrêtes et tu attends mon « OK ».
 
 ---
 
+<a id="p2"></a>
+
 ### Prompt 2 — 30/11/2026, 23 h 57 — réponses aux questions de l'étape 0
 
 ~~~~text
@@ -345,6 +370,8 @@ oui j'autorise
 
 ---
 
+<a id="p3"></a>
+
 ### Prompt 3 — 30/11/2026, 23 h 58
 
 ~~~~text
@@ -360,6 +387,8 @@ Oui tout est bon, OK
 - Donné les commandes pour l'utilisateur et le message de commit.
 
 ---
+
+<a id="p4"></a>
 
 ### Prompt 4 — mardi 01/12/2026, 9 h 02
 
@@ -387,6 +416,8 @@ Réponse : **9.7.4 LTS (Recommandé)**
 
 ---
 
+<a id="p5"></a>
+
 ### Prompt 5 — 01/12/2026, 9 h 18
 
 ~~~~text
@@ -401,6 +432,8 @@ OK, mais fait gaffe, tu avais oublié de me donner des commandes, par exemple le
 
 ---
 
+<a id="p6"></a>
+
 ### Prompt 6 — 01/12/2026, 9 h 29
 
 ~~~~text
@@ -414,6 +447,8 @@ OK
 - Signalé que les commandes `git rm` des `.gitkeep` n'avaient pas été appliquées.
 
 ---
+
+<a id="p7"></a>
 
 ### Prompt 7 — 01/12/2026, 9 h 32
 
@@ -445,6 +480,8 @@ Réponse : **test = unitaires seulement**
 
 ---
 
+<a id="p8"></a>
+
 ### Prompt 8 — 01/12/2026, 9 h 42
 
 ~~~~text
@@ -462,6 +499,8 @@ Mais OK pour continuer
 
 ---
 
+<a id="p9"></a>
+
 ### Prompt 9 — 01/12/2026, 9 h 53
 
 ~~~~text
@@ -474,6 +513,8 @@ Bah j'ai besoin des données, email et mdp ... Tu m'as pas donné. donne les com
 - Donné les commandes pour tout détruire et tout refaire (`docker compose down -v` avec avertissement, vérification du port 3306, `up`, `db:seed`, `db:migrate:test`, `dev`), avec l'explication de chaque commande.
 
 ---
+
+<a id="p10"></a>
 
 ### Prompt 10 — 01/12/2026, 9 h 54
 
@@ -490,6 +531,8 @@ connect ECONNREFUSED 127.0.0.1:3306
 - Signalé que la page `/login` ne devrait pas planter avec cet écran (à corriger à l'étape 1.7).
 
 ---
+
+<a id="p11"></a>
 
 ### Prompt 11 — 01/12/2026, 9 h 55
 
@@ -557,6 +600,8 @@ peak@macbook-air-de-enzo Bookademy %
 
 ---
 
+<a id="p12"></a>
+
 ### Prompt 12 — 01/12/2026, 9 h 57
 
 Pièce jointe : **capture d'écran** (aucun texte tapé) : le même panneau d'erreur Next.js « connect ECONNREFUSED 127.0.0.1:3306 » dans `findUserByEmail`, avec par-dessus la fenêtre de Chrome « Enregistrer le mot de passe ? » pour `enseignant@bookademy.test`.
@@ -567,6 +612,8 @@ Pièce jointe : **capture d'écran** (aucun texte tapé) : le même panneau d'er
 - Conseillé de répondre « Non, merci » à Chrome (comptes de test).
 
 ---
+
+<a id="p13"></a>
 
 ### Prompt 13 — 01/12/2026, 9 h 58
 
@@ -645,6 +692,8 @@ peak@macbook-air-de-enzo Bookademy %
 
 ---
 
+<a id="p14"></a>
+
 ### Prompt 14 — 01/12/2026, 10 h 06
 
 ~~~~text
@@ -667,6 +716,8 @@ Réponse : **Interdire ces modifications** (« Si la ressource a des réservatio
 
 ---
 
+<a id="p15"></a>
+
 ### Prompt 15 — 01/12/2026, 10 h 19
 
 ~~~~text
@@ -679,6 +730,8 @@ OK
 - Signalé que l'ancien script Docker était toujours suivi par Git et donné la commande de commit qui le retire.
 
 ---
+
+<a id="p16"></a>
 
 ### Prompt 16 — 01/12/2026, 10 h 23
 
@@ -696,6 +749,8 @@ Je veux que ca soit visuellement encore plus beau, là ya rien
 - Attendu le commit de la 1.6, puis déposé les 52 fichiers et envoyé 4 captures.
 
 ---
+
+<a id="p17"></a>
 
 ### Prompt 17 — 01/12/2026, 10 h 38
 
@@ -721,6 +776,8 @@ Réponse : **Compatible Excel FR (Recommandé)**
 
 ---
 
+<a id="p18"></a>
+
 ### Prompt 18 — 01/12/2026, 10 h 44
 
 ~~~~text
@@ -732,6 +789,8 @@ OK
 - Vérifié le commit de la 1.7 et déposé les 12 fichiers de la 1.8, avec les commandes et le commit.
 
 ---
+
+<a id="p19"></a>
 
 ### Prompt 19 — 01/12/2026, 10 h 46
 
@@ -776,6 +835,8 @@ Réponse : **Les laisser ouvertes**
 
 ---
 
+<a id="p20"></a>
+
 ### Prompt 20 — 01/12/2026, 11 h 13
 
 Pièce jointe : **capture d'écran** de la page Google « Mots de passe des applications » : nom de l'appli « Bookademy », bouton « Créer », et le message d'erreur « Une erreur s'est produite lors de la création de votre mot de passe d'application. »
@@ -791,6 +852,8 @@ Ca marche pas, j'aime pas, trouve une alternative
 
 ---
 
+<a id="p21"></a>
+
 ### Prompt 21 — 01/12/2026, 11 h 16
 
 ~~~~text
@@ -803,6 +866,8 @@ pour ca, il faut une organisation, j'en ai pas, trouve le plus simple possible, 
 - Mis à jour la documentation et le journal (Brevo noté comme proposition inadaptée).
 
 ---
+
+<a id="p22"></a>
 
 ### Prompt 22 — 01/12/2026, 11 h 20
 
@@ -819,6 +884,8 @@ OK
 
 ---
 
+<a id="p23"></a>
+
 ### Prompt 23 — 01/12/2026, 11 h 28
 
 ~~~~text
@@ -831,6 +898,8 @@ j'ai changé l'adresse mail enseignant en peakthedev@gmail.com, et j'ai cliqué 
 - Donné trois diagnostics : lire la ligne d'erreur dans le terminal (avec un tableau des causes), une commande Node qui teste l'envoi directement, une requête SQL pour voir si la demande a trouvé le compte.
 
 ---
+
+<a id="p24"></a>
 
 ### Prompt 24 — 01/12/2026, 11 h 30
 
@@ -861,6 +930,8 @@ Réponse : **Brevo, sans vraie entreprise (Recommandé)** (« Le champ « organi
 
 ---
 
+<a id="p25"></a>
+
 ### Prompt 25 — 01/12/2026, 11 h 33
 
 Pièce jointe : **capture d'écran** (aucun texte tapé) du tableau de bord Brevo : « Bonjour Enzo », menu de gauche (Accueil, CRM, Marketing, Automatisations, Transactionnel, Conversations, Commerce, Bibliothèque, Analytics, Paramètres), compte « Bookademy » en bas à gauche, calendrier de décembre 2026, encart « Démarrer avec Brevo ».
@@ -870,6 +941,8 @@ Pièce jointe : **capture d'écran** (aucun texte tapé) du tableau de bord Brev
 - Guidé pas à pas dans l'interface Brevo : Paramètres → Expéditeurs (valider `peakthedev@gmail.com`), Paramètres → SMTP & API → onglet SMTP (Login + clé SMTP, pas une clé API), lignes du `.env`, test.
 
 ---
+
+<a id="p26"></a>
 
 ### Prompt 26 — 01/12/2026, 11 h 39
 
@@ -884,6 +957,8 @@ Ca fonctionne, c'est ok !
 - Tableau des trois cas demandés par le sujet (expiration, réutilisation, ancien mot de passe faux).
 
 ---
+
+<a id="p27"></a>
 
 ### Prompt 27 — 01/12/2026, 11 h 43
 
@@ -901,6 +976,8 @@ Fait l'étape finale, et je veux aussi un nouveau fichier, un historique COMPLET
 ---
 
 ---
+
+<a id="p28"></a>
 
 ### Prompt 28 — 01/12/2026, 12 h 00
 
@@ -930,6 +1007,8 @@ Réponse : **Garder « test »**
 
 ---
 
+<a id="p29"></a>
+
 ### Prompt 29 — 01/12/2026, 12 h 04
 
 Pièce jointe : **capture d'écran** de la page « Demandes en attente » (compte gestionnaire Claire Bernard, « Aucune demande en attente. »), avec en bas à gauche le bouton rond « N » de Next.js.
@@ -945,6 +1024,8 @@ Retire le petit N en bas à gauche de mo nécran
 - Donné la commande pour relancer `npm run dev` et le commit (fait par l'utilisateur : `c1d9c70`, avec la ligne D25 du journal).
 
 ---
+
+<a id="p30"></a>
 
 ### Prompt 30 — 14/12/2026, 14 h 30
 
@@ -987,6 +1068,38 @@ L'objectif est de tout réunir en 1 md (sauf Claude.md qui doit rester tel quel)
 
 ---
 
+<a id="p31"></a>
+
+### Prompt 31 — 14/12/2026, 15 h 13
+
+~~~~text
+Ok, dans ce projet, je veux que tu reprennes ABSOLUMENT TOUT les prompts que je t'a ifait, mot pour mot, et que tu journalises tout dans un journal.md à la racine du projet.
+
+L'objectif est de journaliser chaques prompts fait, chaque commits, chaque modification, et tout mettre dans un tableau, ce journal permettra à mon prof de voir ce que j'ai fait.
+
+
+Voici le tableau que tu devras remplir :
+
+Auteur | Outil, modèle, effort | Ce que j'ai demandé | Verdict et raison | Jetons (entrée / sortie / cache lu / cache écrit) | Commit |
+
+
+Pour chaque prompt, une nouvelle ligne
+
+Vois aussi combien de tokens tu as utilisé pour chaque prompts, et n'oublie rien du tout, meme si ca doit durer longtemps, tu prends ABSOLUMENT CHAQUE PROMPTS de cette discussion, tu vois dans le projet quand j'ai commit etc
+
+
+Fait le beau, i ldoit etre joli à voir, avec un vrai tableau
+~~~~
+
+#### Ce que l'IA a fait
+
+- Relu l'historique Git (17 commits, dont `f8fbf9b` du 14/12 créé à la suite de P30) et `JOURNAL_PROMPTS.md`.
+- Vérifié que `journal.md` ne pouvait plus rien écraser : `JOURNAL.md` n'existe plus depuis `f8fbf9b`.
+- Récupéré la mesure de jetons disponible (seulement la fin de la conversation, en total cumulé).
+- Créé ce fichier, `journal.md` : même contenu que `JOURNAL_PROMPTS.md`, mis en forme (pastilles de verdict, liens vers le texte intégral de chaque prompt, chiffres clés), complété de P31 et du commit `f8fbf9b`.
+
+---
+
 ### Résumé global (au 01/12, 11 h 56) de ce que l'IA a fait
 
 **Le produit.** Bookademy, application Next.js 16 (App Router, Server Actions) + TypeScript 7 strict + MySQL 9.7 (Docker) + mysql2 sans ORM + bcrypt + Vitest + CSS Modules, avec une seule dépendance ajoutée sur accord (nodemailer) :
@@ -1003,7 +1116,9 @@ L'objectif est de tout réunir en 1 md (sauf Claude.md qui doit rester tel quel)
 
 **Les difficultés.** Le script d'initialisation Docker (exécution refusée dans l'image MySQL 9.7) a bloqué la connexion jusqu'à ce que la création des bases passe dans le script de migration ; l'envoi des mails a demandé trois essais (Gmail refusé par Google, Resend limité à sa propre adresse, Brevo retenu) ; l'IA a parfois oublié de donner les commandes à taper ou les identifiants de manière visible. Tout est détaillé dans `JOURNAL.md`, section « Erreurs de l'IA et corrections ».
 
-## Annexe B — Journal de bord (décisions, erreurs de l'IA, vérification finale)
+<a id="annexe-b"></a>
+
+## 📒 Annexe B — Journal de bord (décisions, erreurs de l'IA, vérification finale)
 
 ### Fonctionne / Ne fonctionne pas / Reste à faire
 
