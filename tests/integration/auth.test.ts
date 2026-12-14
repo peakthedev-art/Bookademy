@@ -1,4 +1,3 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import { ROLE } from "@/domain/types";
 import { checkAccess } from "@/server/auth/access";
@@ -10,8 +9,7 @@ import {
   hashSessionToken,
   SESSION_DURATION_MS,
 } from "@/server/auth/session";
-import { getPool } from "@/server/db";
-import { changeRole, createUser, TEST_PASSWORD } from "./fixtures";
+import { changeRole, createUser, readData, sessionRows, TEST_PASSWORD } from "./fixtures";
 
 const now = new Date("2027-01-15T12:00:00.000Z");
 const ONE_MINUTE_MS = 60 * 1000;
@@ -42,10 +40,7 @@ describe("Auth – login", () => {
   it("Login: the session token is stored hashed (SHA-256) with an expiry 8 hours later", async () => {
     const student = await createUser(ROLE.STUDENT);
     const token = await loginToken(student.email);
-    const [rows] = await getPool().execute<RowDataPacket[]>(
-      "SELECT token_hash, expires_at FROM sessions WHERE user_id = ?",
-      [student.id],
-    );
+    const rows = await sessionRows(student.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.token_hash).toBe(hashSessionToken(token));
     expect(rows[0]?.token_hash).not.toBe(token);
@@ -53,8 +48,9 @@ describe("Auth – login", () => {
   });
 
   it("Login: the sessions table has no role column (the role is never stored in the session)", async () => {
-    const [columns] = await getPool().query<RowDataPacket[]>("SHOW COLUMNS FROM sessions");
-    const names = columns.map((column) => String(column.Field));
+    const student = await createUser(ROLE.STUDENT);
+    await loginToken(student.email);
+    const names = (await readData()).sessions.flatMap((session) => Object.keys(session));
     expect(names).not.toContain("role");
   });
 });

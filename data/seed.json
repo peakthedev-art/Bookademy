@@ -1,0 +1,110 @@
+{
+  "nextIds": {
+    "users": 4,
+    "resources": 7,
+    "reservations": 1,
+    "reservationEvents": 1,
+    "sessions": 1,
+    "passwordResetTokens": 1
+  },
+  "roles": [
+    {
+      "id": 1,
+      "name": "Étudiant"
+    },
+    {
+      "id": 2,
+      "name": "Enseignant"
+    },
+    {
+      "id": 3,
+      "name": "Gestionnaire"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "Léa",
+      "surname": "Martin",
+      "role": 1,
+      "password": "$2b$12$FkbYpVtzFgebvykOUl4tL.48j6NhFeMK3jSoxu2BaxcGYkSZyXSZ6",
+      "email": "etudiant@gmail.com"
+    },
+    {
+      "id": 2,
+      "name": "Paul",
+      "surname": "Durand",
+      "role": 2,
+      "password": "$2b$12$FkbYpVtzFgebvykOUl4tL.48j6NhFeMK3jSoxu2BaxcGYkSZyXSZ6",
+      "email": "peakthedev@gmail.com"
+    },
+    {
+      "id": 3,
+      "name": "Claire",
+      "surname": "Bernard",
+      "role": 3,
+      "password": "$2b$12$FkbYpVtzFgebvykOUl4tL.48j6NhFeMK3jSoxu2BaxcGYkSZyXSZ6",
+      "email": "gestionnaire@gmail.com"
+    }
+  ],
+  "resources": [
+    {
+      "id": 1,
+      "name": "Salle A101",
+      "type": "room",
+      "isLab": false,
+      "requiresValidation": false,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "Salle B202",
+      "type": "room",
+      "isLab": false,
+      "requiresValidation": true,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "Salle TP Informatique",
+      "type": "room",
+      "isLab": true,
+      "requiresValidation": true,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    },
+    {
+      "id": 4,
+      "name": "Salle TP Électronique",
+      "type": "room",
+      "isLab": true,
+      "requiresValidation": false,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    },
+    {
+      "id": 5,
+      "name": "Vidéoprojecteur 1",
+      "type": "equipment",
+      "isLab": false,
+      "requiresValidation": false,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    },
+    {
+      "id": 6,
+      "name": "Caméra 4K",
+      "type": "equipment",
+      "isLab": false,
+      "requiresValidation": true,
+      "isActive": true,
+      "createdAt": "2026-12-14T14:30:00.000Z"
+    }
+  ],
+  "reservations": [],
+  "reservationEvents": [],
+  "sessions": [],
+  "passwordResetTokens": []
+}

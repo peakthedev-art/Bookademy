@@ -1,16 +1,13 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { checkCanDecide } from "@/domain/decision";
 import type { Decision } from "@/domain/decision";
 import type { ReservationStatus } from "@/domain/types";
 import { serviceFailure } from "@/server/reservations/errors";
 import type { ServiceFailure } from "@/server/reservations/errors";
 import { recordReservationEvent } from "@/server/reservations/history";
-import { withTransaction } from "@/server/transaction";
+import { writeStore } from "@/server/store/store";
 import { isManager } from "./requireManager";
 
 export type DecideReservationResult = { ok: true; status: ReservationStatus } | ServiceFailure;
-
-type ReservationRow = RowDataPacket & { id: number; status: ReservationStatus; start_at: Date };
 
 const NEW_STATUS: Record<Decision, ReservationStatus> = {
   approve: "approved",
@@ -28,32 +25,29 @@ export async function decideReservation(
   decision: Decision,
   now: Date,
 ): Promise<DecideReservationResult> {
-  return withTransaction(async (connection) => {
-    if (!(await isManager(connection, managerId))) {
+  return writeStore((data) => {
+    if (!isManager(data, managerId)) {
       return serviceFailure("NOT_MANAGER");
     }
 
-    const [rows] = await connection.execute<ReservationRow[]>(
-      "SELECT id, status, start_at FROM reservations WHERE id = ? FOR UPDATE",
-      [reservationId],
-    );
-    const reservation = rows[0];
+    const reservation = data.reservations.find((item) => item.id === reservationId);
     if (!reservation) {
       return serviceFailure("RESERVATION_NOT_FOUND");
     }
 
-    const rule = checkCanDecide({ status: reservation.status, start: reservation.start_at }, decision, now);
+    const rule = checkCanDecide({ status: reservation.status, start: reservation.startAt }, decision, now);
     if (!rule.ok) {
       return serviceFailure(rule.code);
     }
 
+    const oldStatus = reservation.status;
     const newStatus = NEW_STATUS[decision];
-    await connection.execute("UPDATE reservations SET status = ? WHERE id = ?", [newStatus, reservation.id]);
-    await recordReservationEvent(connection, {
+    reservation.status = newStatus;
+    recordReservationEvent(data, {
       reservationId: reservation.id,
       actorId: managerId,
       action: EVENT_ACTION[decision],
-      oldStatus: reservation.status,
+      oldStatus,
       newStatus,
     });
     return { ok: true, status: newStatus };

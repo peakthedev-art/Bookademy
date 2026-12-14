@@ -2,13 +2,14 @@
 
 Application web de réservation de salles et de matériel par créneaux, avec des droits différents selon le rôle (Étudiant, Enseignant, Gestionnaire).
 
-Projet unique Next.js (App Router) + TypeScript strict, sans API séparée : le code serveur passe par des Server Actions et des composants serveur. Base MySQL dans Docker.
+Projet unique Next.js (App Router) + TypeScript strict, sans API séparée : le code serveur passe par des Server Actions et des composants serveur. **Pas de base de données** : toutes les données sont gardées dans un fichier JSON (`data/store.json`), les mots de passe et les jetons y sont hachés.
 
 ## Prérequis
 
 - Node.js 26 ou plus (`node -v`)
 - npm
-- Docker et Docker Compose
+
+Docker et MySQL ne sont plus nécessaires.
 
 ## Lancer le projet après un clone
 
@@ -16,47 +17,48 @@ Projet unique Next.js (App Router) + TypeScript strict, sans API séparée : le 
 git clone <url-du-depot> bookademy
 cd bookademy
 npm install
-cp .env.example .env      # puis changer les mots de passe dans .env
-npm run db:up             # démarre MySQL et attend qu'il soit prêt
-npm run db:seed           # migrations + données de test sur reservations_db
-npm run db:migrate:test   # migrations sur la base de test reservations_test_db
-npm test                  # tests unitaires (sans Docker)
-npm run test:integration  # tests d'intégration (MySQL doit tourner)
+cp .env.example .env      # puis remplir les identifiants Brevo (envoi des e-mails)
+npm test                  # tests unitaires
+npm run test:integration  # tests d'intégration (fichier JSON temporaire, rien à démarrer)
 npm run build             # build de production
 npm run dev               # serveur de développement sur http://localhost:3000
 ```
 
-Ensuite, ouvre http://localhost:3000 et connecte-toi avec un des comptes du seed (voir plus bas).
+Ensuite, ouvre http://localhost:3000 et connecte-toi avec un des comptes de départ (voir plus bas).
 
-Si le port 3306 est déjà utilisé sur ta machine (autre MySQL), change `DB_PORT` dans `.env`.
+## Données (fichier JSON)
 
-## Base de données
-
-- MySQL 9.7.4 LTS dans Docker (service `db`, conteneur `bookademy-db`), démarré en UTC (`--default-time-zone=+00:00`). Docker ne crée que le compte `root`.
-- `scripts/migrate.mts` (exécuté directement par Node, sans dépendance) se connecte en `root` et, à chaque lancement :
-  1. crée si besoin les bases `reservations_db` (développement) et `reservations_test_db` (tests d'intégration) ;
-  2. crée si besoin l'utilisateur de l'application `bookademy_app`, lui remet le mot de passe de `.env`, et lui donne seulement `SELECT, INSERT, UPDATE, DELETE` sur ces deux bases ;
-  3. applique dans l'ordre les fichiers de `db/migrations/` (et de `db/seed/` avec `--seed`) qui ne l'ont pas encore été, en les notant dans la table `schema_migrations`.
-- Relancer la commande ne refait que ce qui manque.
-- L'application, elle, se connecte avec `bookademy_app`.
-
-| Commande | Rôle |
-|---|---|
-| `npm run db:up` | démarre MySQL (`docker compose up -d --wait db`) |
-| `npm run db:migrate` | migrations sur `reservations_db` |
-| `npm run db:seed` | migrations + seed sur `reservations_db` |
-| `npm run db:migrate:test` | migrations sur `reservations_test_db` (jamais de seed) |
-
-### Dépannage
-
-- **« Access denied for user 'bookademy_app' »** : le mot de passe de `.env` a changé ou le compte manque. Relance `npm run db:migrate` (le script remet le compte d'aplomb).
-- **« ECONNREFUSED 127.0.0.1:3306 »** : MySQL ne tourne pas. Lance `docker compose up -d --wait db` et regarde `docker compose logs db --tail 40`.
-- **Port 3306 déjà pris** (`lsof -nP -iTCP:3306 -sTCP:LISTEN` affiche autre chose que Docker) : mets `DB_PORT=3307` dans `.env`, puis relance `docker compose up -d --wait db`.
-- **Repartir de zéro** (⚠️ supprime toutes les données MySQL) : `docker compose down -v`, puis `docker compose up -d --wait db` et `npm run db:seed`.
+- Au premier lancement, l'application copie `data/seed.json` (comptes et ressources de départ, commité) vers `data/store.json` (ignoré par Git), puis ne travaille plus que sur `data/store.json`.
+- **Remettre les données à zéro** : arrêter le serveur, supprimer `data/store.json`, relancer.
+- Le fichier contient les « tables » de l'ancien schéma : `roles`, `users`, `resources`, `reservations`, `reservationEvents`, `sessions`, `passwordResetTokens`, et le prochain identifiant de chacune (`nextIds`).
+- Tout passe par `src/server/store/store.ts` :
+  - une seule opération à la fois (file d'attente dans le serveur) : remplace les transactions et les `SELECT … FOR UPDATE` de MySQL. Les tests « deux demandes en même temps, une seule passe » le vérifient ;
+  - chaque écriture travaille sur une copie : si elle échoue, rien n'est enregistré (comme un retour arrière de transaction) ;
+  - le fichier est écrit d'un coup (fichier temporaire puis renommage), il n'est jamais à moitié écrit ;
+  - l'historique `reservationEvents` est en ajout seul : toute écriture qui modifierait ou supprimerait une ligne existante est refusée (remplace les triggers MySQL).
+- Hachage : mots de passe en bcrypt, jetons de session et de « mot de passe oublié » en SHA-256. Rien n'est stocké en clair.
+- Variable facultative `DATA_FILE` pour changer l'emplacement du fichier.
+- Limite assumée : un seul serveur à la fois (pas de partage entre plusieurs instances).
 
 ### Tests d'intégration
 
-`npm run test:integration` supprime puis recrée **uniquement** la base `reservations_test_db` (connexion root), applique les migrations, puis lance les tests avec l'utilisateur `bookademy_app`. Par sécurité, le lancement est refusé si `DB_TEST_NAME` ne contient pas « test » ou est égal à `DB_NAME`. Chaque test crée ses propres utilisateurs (e-mails uniques).
+`npm run test:integration` crée un fichier JSON vide dans le dossier temporaire du système, puis lance les tests sur ce fichier : `data/store.json` n'est jamais touché. Chaque test crée ses propres utilisateurs (e-mails uniques).
+
+### Mise en ligne (Render, gratuit, sans carte bancaire)
+
+1. Pousser le dépôt sur GitHub.
+2. Sur https://render.com : créer un compte (connexion avec GitHub), puis « New » → « Web Service » → choisir le dépôt `Bookademy`.
+3. Réglages :
+   - Language : `Node` ; Branch : `main` ;
+   - Build Command : `npm ci && npm run build` ;
+   - Start Command : `npm start` ;
+   - Instance Type : `Free`.
+4. « Environment Variables » : `APP_BASE_URL` (l'adresse donnée par Render, par exemple `https://bookademy.onrender.com`), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (mêmes valeurs que dans `.env`).
+5. « Deploy Web Service », puis ouvrir l'adresse affichée une fois le déploiement terminé.
+
+À savoir sur l'offre gratuite de Render :
+- le service s'endort après 15 minutes sans visite ; la visite suivante le réveille en une minute environ ;
+- le disque est effacé à chaque mise en veille, redémarrage ou redéploiement : **les données repartent alors de `data/seed.json`** (comptes et ressources de départ, sans réservation). Choix assumé : un seul testeur.
 
 ### Envoi des e-mails (mot de passe oublié)
 
@@ -78,17 +80,19 @@ MAIL_FROM=adresse.validée.à.l.étape.2@gmail.com
 
 Le port 587 négocie une connexion chiffrée (STARTTLS) ; le port 465 (SSL direct) fonctionne aussi.
 
-Le lien de réinitialisation n'est envoyé que si l'adresse saisie correspond à un compte Bookademy (page « Mon profil » : clic sur son nom dans l'en-tête, ou en SQL). Si rien n'arrive : regarder le terminal de `npm run dev` (ligne « Password reset e-mail could not be sent » suivie de la raison) et le dossier spam. Un mail envoyé depuis une adresse Gmail par un autre serveur que Google peut être classé en spam.
+Le lien de réinitialisation n'est envoyé que si l'adresse saisie correspond à un compte Bookademy (page « Mon profil » : clic sur son nom dans l'en-tête). Si rien n'arrive : regarder le terminal de `npm run dev` (ligne « Password reset e-mail could not be sent » suivie de la raison) et le dossier spam. Un mail envoyé depuis une adresse Gmail par un autre serveur que Google peut être classé en spam.
 
-### Comptes du seed (développement uniquement)
+### Comptes de départ (`data/seed.json`)
 
-| Rôle | E-mail | Mot de passe |
-|---|---|---|
-| Étudiant | etudiant@bookademy.test | Etudiant123! |
-| Enseignant | enseignant@bookademy.test | Enseignant123! |
-| Gestionnaire | gestionnaire@bookademy.test | Gestionnaire123! |
+| Rôle | Nom | E-mail | Mot de passe |
+|---|---|---|---|
+| Étudiant | Léa Martin | etudiant@gmail.com | test |
+| Enseignant | Paul Durand | peakthedev@gmail.com | test |
+| Gestionnaire | Claire Bernard | gestionnaire@gmail.com | test |
 
-### Ressources du seed
+Le mot de passe `test` ne respecte pas la règle de 8 caractères : exception assumée pour les comptes de test (décision D25). La règle s'applique à tout changement de mot de passe dans l'application.
+
+### Ressources de départ
 
 | Ressource | Type | Salle de TP | Validation requise |
 |---|---|---|---|
@@ -107,21 +111,20 @@ Le lien de réinitialisation n'est envoyé que si l'adresse saisie correspond à
 | `npm run build` | build de production (inclut la vérification TypeScript) |
 | `npm start` | lance le build de production |
 | `npm run typecheck` | vérification TypeScript seule |
-| `npm test` | tests unitaires (`tests/unit/`), sans base de données |
-| `npm run test:integration` | tests d'intégration (`tests/integration/`) : recrée `reservations_test_db` puis lance les tests |
+| `npm test` | tests unitaires (`tests/unit/`) |
+| `npm run test:integration` | tests d'intégration (`tests/integration/`) sur un fichier JSON temporaire |
 | `npm run test:watch` | tests unitaires en mode surveillance |
 
 ## Versions (vérifiées avec `npm view <paquet> version` le 30/11/2026)
 
 | Paquet | Version |
 |---|---|
-| MySQL (image Docker) | 9.7.4 LTS |
 | next | 16.4.6 |
 | react / react-dom | 19.3.1 |
 | typescript | 7.0.2 |
 | vitest | 5.1.2 |
-| mysql2 | 3.26.0 |
 | bcrypt | 6.0.0 |
+| nodemailer | 10.6.2 |
 | @types/node | 26.6.11 |
 | @types/react | 19.3.3 |
 | @types/react-dom | 19.3.0 |
@@ -135,13 +138,12 @@ Les versions sont fixées (sans `^`) dans `package.json`.
 src/app/            une route = un dossier (page.tsx + nom.module.css)
 src/components/     composants réutilisables (un dossier par composant)
 src/styles/         CSS global et variables
-src/domain/         règles métier en fonctions pures (sans BDD)
-src/server/         accès BDD, Server Actions, authentification, rôles
-db/migrations/      fichiers .sql numérotés
-db/seed/            données de test
-scripts/            script de migration (bases, utilisateur applicatif, migrations, seed)
+src/domain/         règles métier en fonctions pures (sans accès aux données)
+src/server/         accès aux données (store/), Server Actions, authentification, rôles
+data/seed.json      données de départ (comptes et ressources)
+data/store.json     données de l'application (créé au lancement, ignoré par Git)
 tests/unit/         tests Vitest des fonctions pures
-tests/integration/  tests Vitest contre la base MySQL de test (Docker)
+tests/integration/  tests Vitest sur un fichier JSON temporaire
 ```
 
 Scénario de test manuel (chaque message d'erreur) : `SCENARIO_TEST.md`.

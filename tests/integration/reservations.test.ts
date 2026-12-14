@@ -1,12 +1,11 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import { ROLE } from "@/domain/types";
 import type { TimeSlot } from "@/domain/types";
-import { getPool } from "@/server/db";
 import { cancelReservation } from "@/server/reservations/cancelReservation";
 import { createReservation } from "@/server/reservations/createReservation";
 import type { CreateReservationResult } from "@/server/reservations/createReservation";
-import { changeRole, createResource, createUser } from "./fixtures";
+import { changeRole, createResource, createUser, eventRows, reservationRows } from "./fixtures";
+import type { Row } from "./fixtures";
 
 const now = new Date("2027-01-15T12:00:00.000Z");
 
@@ -30,17 +29,8 @@ async function reserveOrFail(userId: number, resourceId: number, timeSlot: TimeS
   return result.reservationId;
 }
 
-async function countRows(sql: string, params: number[]): Promise<number> {
-  const [rows] = await getPool().execute<RowDataPacket[]>(sql, params);
-  return Number(rows[0]?.total);
-}
-
-async function eventsOf(reservationId: number): Promise<RowDataPacket[]> {
-  const [rows] = await getPool().execute<RowDataPacket[]>(
-    "SELECT actor_id, action, old_status, new_status FROM reservation_events WHERE reservation_id = ? ORDER BY id",
-    [reservationId],
-  );
-  return rows;
+async function eventsOf(reservationId: number): Promise<Row[]> {
+  return eventRows({ reservationId });
 }
 
 function codesOf(results: CreateReservationResult[]): string[] {
@@ -59,7 +49,7 @@ describe("Concurrency – simultaneous requests", () => {
     ]);
 
     expect(codesOf(results)).toEqual(["OK", "RESOURCE_SLOT_TAKEN"]);
-    expect(await countRows("SELECT COUNT(*) AS total FROM reservations WHERE resource_id = ?", [resourceId])).toBe(1);
+    expect((await reservationRows({ resourceId })).length).toBe(1);
   });
 
   it("R3 / concurrency: a student with 1 quota place left sends two parallel requests on two resources, only one succeeds", async () => {
@@ -75,7 +65,7 @@ describe("Concurrency – simultaneous requests", () => {
     ]);
 
     expect(codesOf(results)).toEqual(["OK", "QUOTA_REACHED"]);
-    expect(await countRows("SELECT COUNT(*) AS total FROM reservations WHERE user_id = ?", [student.id])).toBe(2);
+    expect((await reservationRows({ userId: student.id })).length).toBe(2);
   });
 
   it("C3 / concurrency: the same user sends two parallel requests on the same slot for two resources, only one succeeds", async () => {
@@ -144,7 +134,7 @@ describe("Reservation rules checked against the database", () => {
     const resourceId = await createResource();
     expect(await reserve(student.id, resourceId, slot(20, 10, 10))).toMatchObject({ code: "INVALID_DURATION" });
     expect(await reserve(student.id, resourceId, slot(14, 9, 10))).toMatchObject({ code: "START_NOT_IN_FUTURE" });
-    expect(await countRows("SELECT COUNT(*) AS total FROM reservations WHERE user_id = ?", [student.id])).toBe(0);
+    expect((await reservationRows({ userId: student.id })).length).toBe(0);
   });
 });
 
@@ -162,10 +152,7 @@ describe("Role change – teacher becomes student", () => {
 
     await changeRole(user.id, ROLE.STUDENT);
 
-    const [rows] = await getPool().execute<RowDataPacket[]>(
-      "SELECT id, status FROM reservations WHERE user_id = ? ORDER BY id",
-      [user.id],
-    );
+    const rows = await reservationRows({ userId: user.id });
     expect(rows.map((row) => row.id)).toEqual(reservationIds);
     expect(rows.every((row) => row.status === "approved")).toBe(true);
 
@@ -208,14 +195,7 @@ describe("R5 – history", () => {
     const student = await createUser(ROLE.STUDENT);
     const lab = await createResource({ isLab: true });
     await reserve(student.id, lab, slot(20, 9, 10));
-    expect(
-      await countRows(
-        `SELECT COUNT(*) AS total FROM reservation_events
-           JOIN reservations ON reservations.id = reservation_events.reservation_id
-          WHERE reservations.user_id = ?`,
-        [student.id],
-      ),
-    ).toBe(0);
+    expect((await eventRows({ reservationUserId: student.id })).length).toBe(0);
   });
 });
 

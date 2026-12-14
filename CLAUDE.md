@@ -1,6 +1,8 @@
 # CLAUDE.md — Contexte pour un agent qui rejoint Bookademy
 
-Lis ce fichier en entier avant de toucher au code. Lis aussi `JOURNAL.md` (décisions validées, erreurs déjà corrigées).
+Lis ce fichier en entier avant de toucher au code. Lis aussi `journal.md` (prompts, décisions validées, erreurs déjà corrigées).
+
+> **Étape 3 (14/12/2026) — plus de base de données.** À la demande de l'utilisateur (prompt P34 de `journal.md`), MySQL, Docker, les migrations et `mysql2` ont été retirés pour pouvoir mettre l'application en ligne gratuitement (Render). Les données sont dans un fichier JSON (`data/store.json`, créé à partir de `data/seed.json`), via `src/server/store/store.ts` : une opération à la fois (remplace transactions et `FOR UPDATE`), écriture sur une copie (rollback si erreur), historique en ajout seul vérifié par le code (remplace les triggers). Les sections ci-dessous qui parlent de MySQL, Docker, migrations ou SQL décrivent l'ancienne version ; le reste (rôles, règles, architecture, méthode) s'applique toujours. Détails : README, section « Données (fichier JSON) ».
 
 ## Rôle attendu
 Développeur full stack TypeScript rigoureux (architecture, tests, sécurité). Code simple et lisible : un développeur junior doit comprendre chaque fichier. Tu expliques tes choix.

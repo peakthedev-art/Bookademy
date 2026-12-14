@@ -1,4 +1,3 @@
-import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { checkCanReserve } from "@/domain/access";
 import { checkResourceAvailable, checkUserAvailable } from "@/domain/overlap";
 import type { BookedSlot } from "@/domain/overlap";
@@ -7,7 +6,8 @@ import { getInitialStatus } from "@/domain/reservationStatus";
 import { checkDuration, checkStartInFuture } from "@/domain/timeRange";
 import type { ReservationStatus, RuleResult, TimeSlot } from "@/domain/types";
 import { toRoleId } from "@/server/auth/roles";
-import { withTransaction } from "@/server/transaction";
+import type { ReservationRecord } from "@/server/store/records";
+import { takeNextId, writeStore } from "@/server/store/store";
 import { serviceFailure } from "./errors";
 import type { ServiceFailure } from "./errors";
 import { recordReservationEvent } from "./history";
@@ -20,12 +20,6 @@ export type CreateReservationInput = {
 
 export type CreateReservationResult = { ok: true; reservationId: number; status: ReservationStatus } | ServiceFailure;
 
-type UserRow = RowDataPacket & { id: number; role: number };
-type ResourceRow = RowDataPacket & { id: number; is_lab: number; is_active: number; requires_validation: number };
-type SlotRow = RowDataPacket & { status: ReservationStatus; start_at: Date; end_at: Date };
-
-const BLOCKING_STATUSES_SQL = "status IN ('pending', 'approved')";
-
 function firstFailure(results: RuleResult[]): ServiceFailure | null {
   for (const result of results) {
     if (!result.ok) {
@@ -35,51 +29,16 @@ function firstFailure(results: RuleResult[]): ServiceFailure | null {
   return null;
 }
 
-function toBookedSlots(rows: SlotRow[]): BookedSlot[] {
-  return rows.map((row) => ({ status: row.status, start: row.start_at, end: row.end_at }));
+function isBlocking(reservation: ReservationRecord): boolean {
+  return reservation.status === "pending" || reservation.status === "approved";
 }
 
-async function lockUser(connection: PoolConnection, userId: number): Promise<UserRow | null> {
-  const [rows] = await connection.execute<UserRow[]>("SELECT id, role FROM users WHERE id = ? FOR UPDATE", [userId]);
-  return rows[0] ?? null;
-}
-
-async function lockResource(connection: PoolConnection, resourceId: number): Promise<ResourceRow | null> {
-  const [rows] = await connection.execute<ResourceRow[]>(
-    "SELECT id, is_lab, is_active, requires_validation FROM resources WHERE id = ? FOR UPDATE",
-    [resourceId],
-  );
-  return rows[0] ?? null;
-}
-
-async function findUserActiveReservations(connection: PoolConnection, userId: number, now: Date): Promise<SlotRow[]> {
-  const [rows] = await connection.execute<SlotRow[]>(
-    `SELECT status, start_at, end_at FROM reservations
-      WHERE user_id = ? AND ${BLOCKING_STATUSES_SQL} AND end_at > ?`,
-    [userId, now],
-  );
-  return rows;
-}
-
-async function findResourceOverlaps(connection: PoolConnection, resourceId: number, slot: TimeSlot): Promise<SlotRow[]> {
-  const [rows] = await connection.execute<SlotRow[]>(
-    `SELECT status, start_at, end_at FROM reservations
-      WHERE resource_id = ? AND ${BLOCKING_STATUSES_SQL} AND start_at < ? AND end_at > ?`,
-    [resourceId, slot.end, slot.start],
-  );
-  return rows;
-}
-
-async function insertReservation(
-  connection: PoolConnection,
-  input: CreateReservationInput,
-  status: ReservationStatus,
-): Promise<number> {
-  const [result] = await connection.execute<ResultSetHeader>(
-    "INSERT INTO reservations (user_id, resource_id, start_at, end_at, status) VALUES (?, ?, ?, ?, ?)",
-    [input.userId, input.resourceId, input.slot.start, input.slot.end, status],
-  );
-  return result.insertId;
+function toBookedSlots(reservations: ReservationRecord[]): BookedSlot[] {
+  return reservations.map((reservation) => ({
+    status: reservation.status,
+    start: reservation.startAt,
+    end: reservation.endAt,
+  }));
 }
 
 export async function createReservation(input: CreateReservationInput, now: Date): Promise<CreateReservationResult> {
@@ -88,33 +47,50 @@ export async function createReservation(input: CreateReservationInput, now: Date
     return inputFailure;
   }
 
-  return withTransaction(async (connection) => {
-    const user = await lockUser(connection, input.userId);
+  return writeStore((data) => {
+    const user = data.users.find((item) => item.id === input.userId);
     if (!user) {
       return serviceFailure("USER_NOT_FOUND");
     }
-    const resource = await lockResource(connection, input.resourceId);
+    const resource = data.resources.find((item) => item.id === input.resourceId);
     if (!resource) {
       return serviceFailure("RESOURCE_NOT_FOUND");
     }
 
     const roleId = toRoleId(user.role);
-    const userReservations = toBookedSlots(await findUserActiveReservations(connection, user.id, now));
-    const resourceOverlaps = toBookedSlots(await findResourceOverlaps(connection, resource.id, input.slot));
+    const userReservations = data.reservations.filter(
+      (item) => item.userId === user.id && isBlocking(item) && item.endAt > now,
+    );
+    const resourceOverlaps = data.reservations.filter(
+      (item) =>
+        item.resourceId === resource.id &&
+        isBlocking(item) &&
+        item.startAt < input.slot.end &&
+        item.endAt > input.slot.start,
+    );
 
     const ruleFailure = firstFailure([
-      checkCanReserve(roleId, { isLab: resource.is_lab === 1, isActive: resource.is_active === 1 }),
-      checkQuota(roleId, userReservations, now),
-      checkUserAvailable(input.slot, userReservations),
-      checkResourceAvailable(input.slot, resourceOverlaps),
+      checkCanReserve(roleId, { isLab: resource.isLab, isActive: resource.isActive }),
+      checkQuota(roleId, toBookedSlots(userReservations), now),
+      checkUserAvailable(input.slot, toBookedSlots(userReservations)),
+      checkResourceAvailable(input.slot, toBookedSlots(resourceOverlaps)),
     ]);
     if (ruleFailure) {
       return ruleFailure;
     }
 
-    const status = getInitialStatus(resource.requires_validation === 1);
-    const reservationId = await insertReservation(connection, input, status);
-    await recordReservationEvent(connection, {
+    const status = getInitialStatus(resource.requiresValidation);
+    const reservationId = takeNextId(data, "reservations");
+    data.reservations.push({
+      id: reservationId,
+      userId: user.id,
+      resourceId: resource.id,
+      startAt: input.slot.start,
+      endAt: input.slot.end,
+      status,
+      createdAt: new Date(),
+    });
+    recordReservationEvent(data, {
       reservationId,
       actorId: user.id,
       action: "requested",

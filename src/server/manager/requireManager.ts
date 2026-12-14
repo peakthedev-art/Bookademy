@@ -1,9 +1,6 @@
-import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { ROLE } from "@/domain/types";
+import type { StoreData } from "@/server/store/records";
 
-type RoleRow = RowDataPacket & { role: number };
-
-export async function isManager(connection: PoolConnection, userId: number): Promise<boolean> {
-  const [rows] = await connection.execute<RoleRow[]>("SELECT role FROM users WHERE id = ?", [userId]);
-  return rows[0]?.role === ROLE.MANAGER;
+export function isManager(data: Readonly<StoreData>, userId: number): boolean {
+  return data.users.find((user) => user.id === userId)?.role === ROLE.MANAGER;
 }

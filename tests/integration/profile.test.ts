@@ -1,11 +1,9 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import { ROLE } from "@/domain/types";
 import { authenticate } from "@/server/auth/login";
 import { getUserBySessionToken } from "@/server/auth/session";
-import { getPool } from "@/server/db";
 import { changePassword, getProfile, updateProfile } from "@/server/profile/profile";
-import { createUser, TEST_PASSWORD } from "./fixtures";
+import { createUser, TEST_PASSWORD, userRow } from "./fixtures";
 
 const now = new Date("2027-01-15T12:00:00.000Z");
 const NEW_PASSWORD = "Nouveau-mot-de-passe-1";
@@ -50,7 +48,7 @@ describe("Profile – personal information", () => {
   it("Profile: the role cannot be changed from the profile (it stays the same)", async () => {
     const user = await createUser(ROLE.STUDENT);
     await updateProfile(user.id, { name: "Test", surname: "User", email: user.email }, "");
-    const [rows] = await getPool().execute<RowDataPacket[]>("SELECT role FROM users WHERE id = ?", [user.id]);
+    const rows = [await userRow(user.id)];
     expect(rows[0]?.role).toBe(ROLE.STUDENT);
   });
 });

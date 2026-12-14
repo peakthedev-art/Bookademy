@@ -12,15 +12,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:watch": "vitest --project unit",
-    "db:up": "docker compose up -d --wait db",
-    "db:migrate": "node --env-file=.env scripts/migrate.mts",
-    "db:seed": "node --env-file=.env scripts/migrate.mts --seed",
-    "db:migrate:test": "node --env-file=.env scripts/migrate.mts --test"
+    "test:watch": "vitest --project unit"
   },
   "dependencies": {
     "bcrypt": "6.0.0",
-    "mysql2": "3.26.0",
     "next": "16.4.6",
     "nodemailer": "10.6.2",
     "react": "19.3.1",

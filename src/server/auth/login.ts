@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-import type { RowDataPacket } from "mysql2/promise";
 import type { RoleId } from "@/domain/types";
-import { getPool } from "@/server/db";
+import type { UserRecord } from "@/server/store/records";
+import { readStore, sameText } from "@/server/store/store";
 import { toRoleId } from "./roles";
 import { createSession } from "./session";
 
@@ -16,18 +16,8 @@ export type LoginResult =
   | { ok: true; token: string; expiresAt: Date; roleId: RoleId }
   | { ok: false; message: string };
 
-type LoginUserRow = RowDataPacket & {
-  id: number;
-  password: string;
-  role: number;
-};
-
-async function findUserByEmail(email: string): Promise<LoginUserRow | null> {
-  const [rows] = await getPool().execute<LoginUserRow[]>(
-    "SELECT id, password, role FROM users WHERE email = ?",
-    [email],
-  );
-  return rows[0] ?? null;
+async function findUserByEmail(email: string): Promise<UserRecord | null> {
+  return readStore((data) => data.users.find((user) => sameText(user.email, email)) ?? null);
 }
 
 export async function authenticate(email: string, password: string, now: Date): Promise<LoginResult> {

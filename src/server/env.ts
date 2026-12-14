@@ -5,7 +5,3 @@ export function requireEnv(name: string): string {
   }
   return value;
 }
-
-export function isLocalHost(host: string): boolean {
-  return host === "127.0.0.1" || host === "localhost";
-}

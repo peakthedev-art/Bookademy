@@ -12,8 +12,8 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
     <main className={styles.main}>
       <h1>Le service ne répond pas</h1>
       <p className={styles.text}>
-        La page n&apos;a pas pu être chargée. Le plus souvent, la base de données n&apos;est pas démarrée : lancez
-        <code className={styles.code}>docker compose up -d --wait db</code> puis réessayez.
+        La page n&apos;a pas pu être chargée. Réessayez dans quelques secondes ; si l&apos;erreur continue, regardez
+        le terminal où tourne <code className={styles.code}>npm run dev</code>.
       </p>
       {error.digest && <p className={styles.digest}>Référence de l&apos;erreur : {error.digest}</p>}
       <button type="button" className="btn btn-primary" onClick={reset}>

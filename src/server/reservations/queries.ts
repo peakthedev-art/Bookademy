@@ -1,7 +1,6 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { ROLE } from "@/domain/types";
 import type { ReservationStatus, RoleId } from "@/domain/types";
-import { getPool } from "@/server/db";
+import { readStore } from "@/server/store/store";
 
 export type MyReservation = {
   id: number;
@@ -22,60 +21,52 @@ export type BookableResource = {
   requiresValidation: boolean;
 };
 
-type MyReservationRow = RowDataPacket & {
-  id: number;
-  user_id: number;
-  resource_name: string;
-  resource_type: "room" | "equipment";
-  resource_is_lab: number;
-  start_at: Date;
-  end_at: Date;
-  status: ReservationStatus;
-};
+const TYPE_ORDER = { room: 0, equipment: 1 } as const;
 
-type ResourceRow = RowDataPacket & {
-  id: number;
-  name: string;
-  type: "room" | "equipment";
-  is_lab: number;
-  requires_validation: number;
-};
+export function compareResources(
+  a: { type: "room" | "equipment"; name: string },
+  b: { type: "room" | "equipment"; name: string },
+): number {
+  return TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || a.name.localeCompare(b.name, "fr");
+}
 
 export async function listMyReservations(userId: number): Promise<MyReservation[]> {
-  const [rows] = await getPool().execute<MyReservationRow[]>(
-    `SELECT reservations.id, reservations.user_id, resources.name AS resource_name, resources.type AS resource_type,
-            resources.is_lab AS resource_is_lab, reservations.start_at, reservations.end_at, reservations.status
-       FROM reservations
-       JOIN resources ON resources.id = reservations.resource_id
-      WHERE reservations.user_id = ?
-      ORDER BY reservations.start_at DESC`,
-    [userId],
+  return readStore((data) =>
+    data.reservations
+      .filter((reservation) => reservation.userId === userId)
+      .sort((a, b) => b.startAt.getTime() - a.startAt.getTime())
+      .flatMap((reservation) => {
+        const resource = data.resources.find((item) => item.id === reservation.resourceId);
+        if (!resource) {
+          return [];
+        }
+        return [
+          {
+            id: reservation.id,
+            userId: reservation.userId,
+            resourceName: resource.name,
+            resourceType: resource.type,
+            resourceIsLab: resource.isLab,
+            start: reservation.startAt,
+            end: reservation.endAt,
+            status: reservation.status,
+          },
+        ];
+      }),
   );
-  return rows.map((row) => ({
-    id: row.id,
-    userId: row.user_id,
-    resourceName: row.resource_name,
-    resourceType: row.resource_type,
-    resourceIsLab: row.resource_is_lab === 1,
-    start: row.start_at,
-    end: row.end_at,
-    status: row.status,
-  }));
 }
 
 export async function listBookableResources(roleId: RoleId): Promise<BookableResource[]> {
-  const labFilter = roleId === ROLE.TEACHER ? "" : "AND is_lab = FALSE";
-  const [rows] = await getPool().execute<ResourceRow[]>(
-    `SELECT id, name, type, is_lab, requires_validation
-       FROM resources
-      WHERE is_active = TRUE ${labFilter}
-      ORDER BY type, name`,
+  return readStore((data) =>
+    data.resources
+      .filter((resource) => resource.isActive && (roleId === ROLE.TEACHER || !resource.isLab))
+      .sort(compareResources)
+      .map((resource) => ({
+        id: resource.id,
+        name: resource.name,
+        type: resource.type,
+        isLab: resource.isLab,
+        requiresValidation: resource.requiresValidation,
+      })),
   );
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    type: row.type,
-    isLab: row.is_lab === 1,
-    requiresValidation: row.requires_validation === 1,
-  }));
 }

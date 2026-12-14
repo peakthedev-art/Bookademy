@@ -10,11 +10,11 @@
 
 ---
 
-Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. Jusqu'au commit `4a18ff4`, **tout est commité et poussé** sur la branche `main` ; le passage au stockage JSON (P34) est en cours.
+Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`, y compris l'étape 3 : depuis le 14/12, l'application n'a plus de base de données (données dans un fichier JSON) pour pouvoir être mise en ligne gratuitement.
 
 | 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
 |:--:|:--:|:--:|:--:|:--:|
-| **34** | **18** <sub>tous poussés</sub> | **159** ✅ | **80** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+| **35** | **20** <sub>tous poussés</sub> | **159** ✅ | **85** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
 
 **Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
 
@@ -62,7 +62,8 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | `4a18ff4` (14/12 15:23) — `journal.md` créé (renommage de `JOURNAL_PROMPTS.md`), `README.md` |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P32](#p32)** · <sub>14/12 15:20</sub><br>Une seule estimation de jetons par prompt au lieu de quatre ; écrire dans le journal que tout est commité et poussé. | 🔵 **Bon**<br>Deux consignes courtes et précises. **Limite :** le journal a affirmé « commité et poussé » avant que le commit existe (vrai depuis `4a18ff4`). | ≈ 38 | `4a18ff4` (15:23) — `journal.md` + `README.md`, +174 / −59 |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P33](#p33)** · <sub>14/12 15:23</sub><br>Mettre l'application en ligne sur un hébergeur gratuit, sans modifier le code ; puis réponse : « je veux publier gratuitement, sans mettre ma carte bancaire ». | 🟡 **Moyen**<br>Objectif clair. **Limites :** la contrainte « sans carte » n'arrive qu'après la recherche de l'IA ; gratuit + sans carte + sans modifier le code se sont révélés incompatibles (base MySQL). | ≈ 52 | — (aucune modification) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | en cours — plan à valider |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | `a148be9` (15:30) — `journal.md` (P32 à P34) ; le code de l'étape 3 est dans le commit de P35 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P35](#p35)** · <sub>14/12 15:31</sub><br>« fait tout en un seul commit, go » : feu vert pour le plan de l'étape 3 (passage de MySQL au JSON), en un seul commit. | 🟡 **Moyen**<br>Feu vert clair et rapide. **Limites :** les trois questions du plan (remise à zéro sur Render, adaptation des tests d'intégration, suppressions) sont acceptées sans être reprises ; un seul commit pour toute l'étape va contre sa propre règle « une sous-étape = un commit », ce qui rend le changement moins lisible pour le correcteur. | ≈ 8 | ✅ commit unique de l'étape 3<br><sub>`feat: replace MySQL with a JSON file store and prepare free hosting on Render`</sub> |
 
 **Notes**
 
@@ -113,6 +114,8 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | `c1d9c70` | 01/12 12:05 | chore: hide the Next.js dev indicator | 2 fichiers, +2 | P28 (D25), P29 |
 | `f8fbf9b` | 14/12 14:36 | docs: merge prompt history, commits and journal into JOURNAL_PROMPTS.md | 4 fichiers, +1 323 / −1 152 | P30 |
 | `4a18ff4` | 14/12 15:23 | docs: add journal.md (one row per prompt, commits, tokens, full prompt texts) | 2 fichiers, +174 / −59 | P31, P32 |
+| `a148be9` | 14/12 15:30 | docs: log prompts 32 to 34 in the journal | `journal.md` | P34 |
+| ✅ commit de l'étape 3 | 14/12 | feat: replace MySQL with a JSON file store and prepare free hosting on Render | code, tests, docs ; MySQL, Docker et migrations retirés | P35 |
 
 <a id="annexe-a"></a>
 
@@ -1166,6 +1169,25 @@ L'idée, mettre en ligne un projet sans BDD
 
 ---
 
+<a id="p35"></a>
+
+### Prompt 35 — 14/12/2026, 15 h 31
+
+~~~~text
+fait tout en un seul commit, go
+~~~~
+
+#### Ce que l'IA a fait (étape 3 — stockage JSON, en un seul commit)
+
+- Écrit le module de stockage `src/server/store/` : un fichier JSON pour toutes les « tables », une opération à la fois, écriture sur une copie (rien n'est enregistré si une erreur survient), écriture du fichier d'un coup, historique en ajout seul contrôlé, comparaison des e-mails et des noms sans tenir compte des majuscules ni des accents (comme MySQL).
+- Réécrit sans SQL tous les services (connexion, sessions, réservations, gestionnaire, mot de passe oublié, profil) ; règles métier (`src/domain`) et pages inchangées.
+- Adapté les 80 tests d'intégration (mêmes noms, mêmes vérifications, seule la préparation des données change) et ajouté 5 tests du stockage (historique non modifiable, non supprimable, annulation en cas d'erreur, relecture après redémarrage, mots de passe hachés dans le fichier).
+- Vérifié que les verrous servent toujours : sans la file d'attente, les 3 tests de demandes simultanées échouent.
+- Retiré MySQL, Docker, les migrations, le script de migration et `mysql2` ; ajouté `data/seed.json` (comptes D25 et 6 ressources) et `.node-version` (Node 26 pour Render) ; mis à jour README, `.env.example`, `SCENARIO_TEST.md`, la page d'erreur et ce journal (D26, D27, R5 couvert par des tests).
+- Résultats : `typecheck` OK, 159 tests unitaires et 85 tests d'intégration passent, `build` OK ; parcours complet sur le build de production dans un navigateur (connexion, demande, validation par le gestionnaire, historique, export CSV, redémarrage du serveur avec données conservées).
+
+---
+
 ### Résumé global (au 01/12, 11 h 56) de ce que l'IA a fait
 
 **Le produit.** Bookademy, application Next.js 16 (App Router, Server Actions) + TypeScript 7 strict + MySQL 9.7 (Docker) + mysql2 sans ORM + bcrypt + Vitest + CSS Modules, avec une seule dépendance ajoutée sur accord (nodemailer) :
@@ -1212,10 +1234,12 @@ L'idée, mettre en ligne un projet sans BDD
 - Étape 2.3 : tests unitaires du mot de passe. Expiration du jeton (4 min 59 s accepté, 5 min pile refusé, 1 h refusé) et réutilisation refusée étaient déjà couverts ; ajout de `checkPasswordChange` (règle pure : ancien mot de passe faux refusé en premier, puis règles du nouveau, puis « différent de l'ancien ») avec 6 tests écrits avant le code (vus en échec). `changePassword` utilise maintenant cette règle ; les 10 tests d'intégration du profil passent sans modification. 159 tests unitaires et 80 tests d'intégration passent.
 
 - Vérifié par l'utilisateur sur sa machine : MySQL 9.7.4 dans Docker, migrations et seed (après le correctif de la création des bases et de `bookademy_app` dans `scripts/migrate.mts`), connexion des trois comptes, et réception réelle du mail de réinitialisation via Brevo.
+- Étape 3 (14/12) : plus de base de données. Données dans `data/store.json` (JSON, mots de passe et jetons hachés), MySQL et Docker retirés. `typecheck` OK, 159 tests unitaires et 85 tests d'intégration passent (80 adaptés + 5 nouveaux sur le stockage), `build` OK, parcours complet vérifié dans un navigateur sur le build de production.
 
 #### Ne fonctionne pas
-- En mode `npm run dev`, quand MySQL est arrêté, Next.js affiche son panneau d'erreur de développement par-dessus la page « Le service ne répond pas » (comportement normal de Next en développement ; en production seule la page s'affiche).
-- Tous les tests de l'IA ont tourné sur MySQL 8.0.46 (Docker Hub inaccessible depuis son environnement) ; l'utilisateur fait tourner l'application sur MySQL 9.7.4.
+- (Jusqu'au 13/12) En mode `npm run dev`, quand MySQL était arrêté, Next.js affichait son panneau d'erreur de développement par-dessus la page « Le service ne répond pas ». Sans base de données depuis l'étape 3, ce cas n'existe plus.
+- (Jusqu'au 13/12) Les tests de l'IA tournaient sur MySQL 8.0.46, l'application de l'utilisateur sur MySQL 9.7.4. Depuis l'étape 3, il n'y a plus de MySQL.
+- Étape 3 : sur l'hébergement gratuit Render, les données repartent de `data/seed.json` après 15 minutes sans visite ou à chaque redéploiement (choix assumé, D27). Un seul serveur à la fois.
 
 - Étape finale : `typecheck` OK, 159 tests unitaires (13 fichiers) et 80 tests d'intégration (6 fichiers) passent, `build` OK. Tableau de couverture et matière brute du bilan : voir « Étape finale — vérification » en fin de journal.
 
@@ -1267,6 +1291,8 @@ Décisions de la grande étape 2 :
 | D19 | Nouvelle dépendance `nodemailer` 10.6.2 (elle fournit ses propres types), identifiants uniquement dans `.env` | Le mail doit arriver dans une vraie boîte ; choix de l'utilisateur |
 | D24 | Envoi par le relais SMTP de **Brevo** (gratuit, 300 mails/jour, toutes adresses, expéditeur = adresse validée par un clic) ; configuration SMTP générique (`SMTP_PASSWORD`, `MAIL_FROM` séparé de l'identifiant) | Gmail : Google a refusé de créer le mot de passe d'application. Resend : sans domaine vérifié, n'envoie qu'à l'adresse du compte Resend (erreur 550), alors que l'objectif est d'écrire à toutes les adresses. Brevo : le champ « organisation » est un simple texte. Choix de l'utilisateur |
 | D25 | Les 3 comptes de la base de développement sont remplacés **en place** (UPDATE) : enseignant `peakthedev@gmail.com`, gestionnaire `gestionnaire@gmail.com`, étudiant `etudiant@gmail.com`, mot de passe `test` pour les trois. Le seed du dépôt n'est pas modifié | Vider `users` est impossible : réservations, sessions, jetons et historique (en ajout seul) pointent vers les utilisateurs. `test` (4 caractères) ne respecte pas la règle 8 à 72 caractères : exception assumée pour la base de dev, la règle reste appliquée à chaque changement de mot de passe dans l'application. Choix de l'utilisateur |
+| D26 | **Plus de base de données** : MySQL, Docker, migrations et `mysql2` retirés ; toutes les données dans un fichier JSON (`data/store.json`, créé à partir de `data/seed.json`), via `src/server/store/store.ts` : une opération à la fois (remplace transactions et `FOR UPDATE`), écriture sur une copie annulée en cas d'erreur, historique en ajout seul vérifié par le code (remplace les triggers). Mots de passe en bcrypt, jetons en SHA-256 | Mettre l'application en ligne gratuitement, sans carte bancaire : aucune base MySQL gratuite sans carte ne convenait (P33). Données partagées par tous acceptées : un seul testeur. Choix de l'utilisateur (P34, P35) |
+| D27 | Hébergement sur **Render** (offre gratuite, sans carte) ; comptes de départ D25 dans `data/seed.json` ; tests d'intégration adaptés (mêmes scénarios et mêmes noms, seule la préparation des données change) | Un seul serveur Node (le verrou en mémoire suffit). Le disque est effacé après 15 minutes sans visite ou à chaque redéploiement : les données repartent de `data/seed.json`, accepté par l'utilisateur (P35) |
 | D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
 | D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
 | D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |
@@ -1422,7 +1448,7 @@ U = test unitaire (`tests/unit/`), I = test d'intégration (`tests/integration/`
 | R5 — une ligne par annulation | I `reservations` « each cancellation creates one 'cancelled' line » | OK |
 | R5 — une ligne par validation et par refus | I `manager` « approves… with a history line », « rejects… with a history line » | OK |
 | R5 — demande refusée : aucune ligne | I `reservations` « a refused request writes nothing » | OK |
-| R5 — triggers : UPDATE et DELETE sur `reservation_events` refusés | aucun test automatique (vérifié à la main à l'étape 1.2 : erreur 1644, commandes et sortie dans le compte rendu) | **NON COUVERT** (par un test automatique) |
+| R5 — UPDATE et DELETE de l'historique refusés (triggers MySQL jusqu'au 14/12, contrôle du stockage JSON depuis) | I `store` « changing an existing history line is refused and nothing is saved », « deleting a history line is refused and nothing is saved » | OK |
 | R6 — étudiant refusé en salle de TP, enseignant accepté | U `access` (2 tests) ; I `reservations` « a student who asks for a lab is refused », « a teacher… is accepted » | OK |
 | R6 — la restriction ne vise pas le matériel ni les salles normales | U `access` (2 tests) | OK |
 | R6 — une salle de TP est forcément une salle | U `resources` « a lab must be a room, not equipment » (+ contrainte CHECK en base) | OK |
@@ -1467,7 +1493,7 @@ U = test unitaire (`tests/unit/`), I = test d'intégration (`tests/integration/`
 | 2.2 / 2.3 — ancien mot de passe faux refusé | U `passwordReset` `checkPasswordChange` (2 tests) ; I `profile` « a wrong current password is refused » | OK |
 | D23 — sessions ouvertes conservées après réinitialisation ou changement | I `passwordReset` et I `profile` (1 test chacun) | OK |
 
-**Bilan du tableau : 61 lignes, 56 couvertes par au moins un test automatique, 5 « NON COUVERT » par un test automatique** (triggers d'historique, message « heure en double » à l'écran, ordre des verrous, cookie httpOnly, envoi réel du mail). Les cinq ont été vérifiés à la main ou dans un navigateur, ce qui est indiqué dans la colonne « Test(s) ».
+**Bilan du tableau (mis à jour à l'étape 3) : 61 lignes, 57 couvertes par au moins un test automatique, 5 « NON COUVERT » par un test automatique** (triggers d'historique, message « heure en double » à l'écran, ordre des verrous, cookie httpOnly, envoi réel du mail). Les cinq ont été vérifiés à la main ou dans un navigateur, ce qui est indiqué dans la colonne « Test(s) ».
 
 #### Matière brute pour BILAN.md (à rédiger par l'utilisateur)
 

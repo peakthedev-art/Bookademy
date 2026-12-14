@@ -4,8 +4,7 @@ import { authenticate } from "@/server/auth/login";
 import { decideReservation } from "@/server/manager/decideReservation";
 import { exportHistory } from "@/server/manager/historyExport";
 import { createReservation } from "@/server/reservations/createReservation";
-import { getPool } from "@/server/db";
-import { createResource, createUser, TEST_PASSWORD } from "./fixtures";
+import { createResource, createUser, renameResource, TEST_PASSWORD } from "./fixtures";
 
 const now = new Date("2027-01-15T12:00:00.000Z");
 const slot = { start: new Date("2027-01-20T09:00:00.000Z"), end: new Date("2027-01-20T10:00:00.000Z") };
@@ -63,7 +62,7 @@ describe("Bonus – CSV export of the history", () => {
 
   it("Security: a resource name starting with '=' is neutralised in the CSV", async () => {
     const { resourceId, managerToken } = await approvedRequest();
-    await getPool().execute("UPDATE resources SET name = ? WHERE id = ?", [`=CMD|' /C calc'!A0 ${resourceId}`, resourceId]);
+    await renameResource(resourceId, `=CMD|' /C calc'!A0 ${resourceId}`);
     const result = await exportHistory(managerToken, { resourceId: String(resourceId) }, now);
     expect(result.ok && result.content).toContain(`;'=CMD|' /C calc'!A0 ${resourceId};`);
   });

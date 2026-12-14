@@ -1,15 +1,14 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import { ROLE } from "@/domain/types";
 import type { TimeSlot } from "@/domain/types";
-import { getPool } from "@/server/db";
 import { decideReservation } from "@/server/manager/decideReservation";
 import { listHistory, listPendingRequests } from "@/server/manager/queries";
 import type { HistoryFilters } from "@/server/manager/queries";
 import { createResource as createResourceAsManager, removeResource, updateResource } from "@/server/manager/resources";
 import { cancelReservation } from "@/server/reservations/cancelReservation";
 import { createReservation } from "@/server/reservations/createReservation";
-import { createResource, createUser } from "./fixtures";
+import { createResource, createUser, eventRows, reservationRows, resourceRow } from "./fixtures";
+import type { Row } from "./fixtures";
 
 const now = new Date("2027-01-15T12:00:00.000Z");
 const afterStart = new Date("2027-01-20T09:30:00.000Z");
@@ -34,25 +33,12 @@ async function pendingRequest(): Promise<{ reservationId: number; requesterId: n
 }
 
 async function statusOf(reservationId: number): Promise<string> {
-  const [rows] = await getPool().execute<RowDataPacket[]>("SELECT status FROM reservations WHERE id = ?", [
-    reservationId,
-  ]);
+  const rows = (await reservationRows({})).filter((row) => row.id === reservationId);
   return String(rows[0]?.status);
 }
 
-async function eventsOf(reservationId: number): Promise<RowDataPacket[]> {
-  const [rows] = await getPool().execute<RowDataPacket[]>(
-    "SELECT actor_id, action, old_status, new_status FROM reservation_events WHERE reservation_id = ? ORDER BY id",
-    [reservationId],
-  );
-  return rows;
-}
-
-async function resourceRow(resourceId: number): Promise<RowDataPacket | undefined> {
-  const [rows] = await getPool().execute<RowDataPacket[]>("SELECT id, is_active FROM resources WHERE id = ?", [
-    resourceId,
-  ]);
-  return rows[0];
+async function eventsOf(reservationId: number): Promise<Row[]> {
+  return eventRows({ reservationId });
 }
 
 describe("R7 – manager decisions", () => {

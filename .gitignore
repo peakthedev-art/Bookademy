@@ -10,3 +10,7 @@ next-env.d.ts
 !.env.example
 .DS_Store
 npm-debug.log*
+
+# Données de l'application (créées au premier lancement à partir de data/seed.json)
+data/store.json
+data/store.json.tmp

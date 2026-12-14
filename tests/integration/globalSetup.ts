@@ -1,28 +1,25 @@
-import { execFileSync } from "node:child_process";
-import mysql from "mysql2/promise";
-import { isLocalHost, requireEnv } from "@/server/env";
-import { loadTestEnv } from "./testEnv";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import type { StoreData } from "@/server/store/records";
+import { serializeStoreData } from "@/server/store/store";
+import { TEST_DATA_FILE } from "./testEnv";
 
-async function recreateTestDatabase(database: string): Promise<void> {
-  const host = requireEnv("DB_HOST");
-  const connection = await mysql.createConnection({
-    host,
-    port: Number(requireEnv("DB_PORT")),
-    user: "root",
-    password: requireEnv("MYSQL_ROOT_PASSWORD"),
-    allowPublicKeyRetrieval: isLocalHost(host),
-  });
-  try {
-    await connection.query(`DROP DATABASE IF EXISTS \`${database}\``);
-    await connection.query(`CREATE DATABASE \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci`);
-  } finally {
-    await connection.end();
-  }
-}
+const EMPTY_STORE: StoreData = {
+  nextIds: { users: 1, resources: 1, reservations: 1, reservationEvents: 1, sessions: 1, passwordResetTokens: 1 },
+  roles: [
+    { id: 1, name: "Étudiant" },
+    { id: 2, name: "Enseignant" },
+    { id: 3, name: "Gestionnaire" },
+  ],
+  users: [],
+  resources: [],
+  reservations: [],
+  reservationEvents: [],
+  sessions: [],
+  passwordResetTokens: [],
+};
 
 export default async function setup(): Promise<void> {
-  loadTestEnv();
-  const testDatabase = requireEnv("DB_TEST_NAME");
-  await recreateTestDatabase(testDatabase);
-  execFileSync(process.execPath, ["scripts/migrate.mts", "--test"], { stdio: "inherit" });
+  await mkdir(path.dirname(TEST_DATA_FILE), { recursive: true });
+  await writeFile(TEST_DATA_FILE, serializeStoreData(EMPTY_STORE), "utf8");
 }

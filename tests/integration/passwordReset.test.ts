@@ -1,11 +1,10 @@
-import type { RowDataPacket } from "mysql2/promise";
 import { describe, expect, it } from "vitest";
 import { ROLE } from "@/domain/types";
 import { authenticate } from "@/server/auth/login";
 import { hashToken } from "@/server/auth/tokens";
-import { getPool } from "@/server/db";
 import { createPasswordResetRequest, resetPassword } from "@/server/password/passwordReset";
-import { createUser, TEST_PASSWORD } from "./fixtures";
+import { createUser, resetTokenRows, sessionRows, TEST_PASSWORD } from "./fixtures";
+import type { Row } from "./fixtures";
 
 const BASE_URL = "http://localhost:3000";
 const now = new Date("2027-01-15T12:00:00.000Z");
@@ -31,12 +30,8 @@ async function requestToken(email: string): Promise<string> {
   return tokenFromLink(mail.link);
 }
 
-async function tokenRows(userId: number): Promise<RowDataPacket[]> {
-  const [rows] = await getPool().execute<RowDataPacket[]>(
-    "SELECT token_hash, expires_at, used_at FROM password_reset_tokens WHERE user_id = ? ORDER BY id",
-    [userId],
-  );
-  return rows;
+async function tokenRows(userId: number): Promise<Row[]> {
+  return resetTokenRows(userId);
 }
 
 describe("Forgot password – request", () => {
@@ -133,7 +128,7 @@ describe("Forgot password – reset", () => {
     const login = await authenticate(user.email, TEST_PASSWORD, now);
     const token = await requestToken(user.email);
     await resetPassword(token, NEW_PASSWORD, NEW_PASSWORD, minutesLater(1));
-    const [sessions] = await getPool().execute<RowDataPacket[]>("SELECT id FROM sessions WHERE user_id = ?", [user.id]);
+    const sessions = await sessionRows(user.id);
     expect(login.ok).toBe(true);
     expect(sessions).toHaveLength(1);
   });

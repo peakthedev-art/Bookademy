@@ -1,15 +1,13 @@
 # Scénario de test manuel — Bookademy
 
 Objectif : déclencher **chaque message d'erreur** de l'application au moins une fois, à la main, avec les comptes du seed.
-Coche chaque case quand le message attendu s'affiche exactement.
+Coche chaque case quand le message attendu s'affiche exactement. Les données sont dans `data/store.json` (plus de base MySQL).
 
 ## Préparation
 
 ```bash
 cd "/Users/peak/Projets/Projet cours/Bookademy"
-docker compose down -v            # ⚠️ repart d'une base vide (données de test uniquement)
-docker compose up -d --wait db
-npm run db:seed
+rm -f data/store.json             # repart des données de départ (data/seed.json)
 npm run dev
 ```
 
@@ -17,18 +15,20 @@ Comptes :
 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
-| Étudiant (Léa Martin) | etudiant@bookademy.test | Etudiant123! |
-| Enseignant (Paul Durand) | enseignant@bookademy.test | Enseignant123! |
-| Gestionnaire (Claire Bernard) | gestionnaire@bookademy.test | Gestionnaire123! |
+| Étudiant (Léa Martin) | etudiant@gmail.com | test |
+| Enseignant (Paul Durand) | peakthedev@gmail.com | test |
+| Gestionnaire (Claire Bernard) | gestionnaire@gmail.com | test |
+
+Sur la version en ligne (Render), les données repartent de ces comptes après 15 minutes sans visite.
 
 Notations : **J** = aujourd'hui, **J+3** = dans 3 jours, etc. Toutes les heures sont celles de Paris.
 Pour les étapes « DevTools » : clic droit sur le champ → *Inspecter*, puis double-clic sur l'attribut HTML à modifier. Ces étapes montrent que le serveur revérifie tout, même quand le navigateur est contourné.
 
 ## A. Connexion
 
-- [ ] **A1. Mot de passe faux.** E-mail `etudiant@bookademy.test`, mot de passe `faux`.
+- [ ] **A1. Mot de passe faux.** E-mail `etudiant@gmail.com`, mot de passe `faux`.
   Attendu : « E-mail ou mot de passe incorrect. »
-- [ ] **A2. E-mail inconnu.** E-mail `personne@bookademy.test`, mot de passe `Etudiant123!`.
+- [ ] **A2. E-mail inconnu.** E-mail `personne@gmail.com`, mot de passe `test`.
   Attendu : **exactement le même** message qu'en A1.
 - [ ] **A3. Champs vides (DevTools).** Supprimer l'attribut `required` des deux champs, laisser vides, cliquer « Se connecter ».
   Attendu : « Veuillez saisir votre e-mail et votre mot de passe. »
@@ -136,9 +136,9 @@ Menu « Ressources ».
 
 ## J. Mot de passe oublié (grande étape 2)
 
-Pré-requis : `.env` rempli avec tes identifiants Brevo (voir README, « Envoi des e-mails »), et un compte qui porte ton adresse perso (en SQL pour l'instant : `docker exec -it bookademy-db mysql -uroot -p reservations_db -e "UPDATE users SET email = 'ton.adresse@exemple.fr' WHERE id = 1"`).
+Pré-requis : `.env` rempli avec tes identifiants Brevo (voir README, « Envoi des e-mails »), et un compte qui porte ton adresse perso (le compte enseignant porte déjà `peakthedev@gmail.com` ; sinon, changer l'e-mail d'un compte dans « Mon profil »).
 
-- [ ] **J1. Adresse inconnue.** Page de connexion → « Mot de passe oublié ? » → `personne@bookademy.test`.
+- [ ] **J1. Adresse inconnue.** Page de connexion → « Mot de passe oublié ? » → `personne@gmail.com`.
   Attendu : « Si un compte existe pour cette adresse, un e-mail … vient d'être envoyé. Le lien est valable 5 minutes. » et aucun mail reçu.
 - [ ] **J2. Ton adresse.** Même chose avec ton adresse perso.
   Attendu : exactement le même message, et un mail « Bookademy : réinitialisation de votre mot de passe » reçu.
@@ -146,7 +146,7 @@ Pré-requis : `.env` rempli avec tes identifiants Brevo (voir README, « Envoi d
   Attendu : « Les deux mots de passe saisis ne sont pas identiques. »
 - [ ] **J4. Trop court.** Saisir `court` deux fois (DevTools : retirer `minlength`).
   Attendu : « Le mot de passe doit contenir au moins 8 caractères. »
-- [ ] **J5. Même mot de passe.** Saisir l'ancien mot de passe deux fois.
+- [ ] **J5. Même mot de passe.** Saisir l'ancien mot de passe deux fois. Avec `test` (4 caractères), c'est le message « au moins 8 caractères » qui sort : faire d'abord J6, puis redemander un lien et saisir le mot de passe choisi en J6.
   Attendu : « Le nouveau mot de passe doit être différent de l'ancien. »
 - [ ] **J6. Réussite.** Saisir un nouveau mot de passe valide deux fois.
   Attendu : retour à la connexion avec « Mot de passe modifié. Connectez-vous avec le nouveau. » ; l'ancien mot de passe ne marche plus, le nouveau oui.
@@ -169,22 +169,19 @@ Connecté en **étudiant**, cliquer sur son nom dans l'en-tête (« mon profil �
   Attendu : « L'adresse e-mail n'est pas valide. »
 - [ ] **K4. Changer d'e-mail.** Modifier l'e-mail : un champ « Mot de passe actuel » apparaît. Saisir un mauvais mot de passe.
   Attendu : « Le mot de passe actuel est incorrect. »
-- [ ] **K5. E-mail déjà pris.** E-mail `enseignant@bookademy.test` + bon mot de passe.
+- [ ] **K5. E-mail déjà pris.** E-mail `peakthedev@gmail.com` + bon mot de passe.
   Attendu : « Cette adresse e-mail est déjà utilisée par un autre compte. »
 - [ ] **K6. E-mail OK.** Une nouvelle adresse + bon mot de passe : « Informations enregistrées. » Se déconnecter et se reconnecter avec la nouvelle adresse.
 - [ ] **K7. Ancien mot de passe faux.** Bloc « Mot de passe » : mauvais mot de passe actuel.
   Attendu : « Le mot de passe actuel est incorrect. »
-- [ ] **K8. Même mot de passe.** Mot de passe actuel correct, et le même comme nouveau.
+- [ ] **K8. Même mot de passe.** Mot de passe actuel correct, et le même comme nouveau. Avec `test` (4 caractères), c'est « au moins 8 caractères » qui sort : faire d'abord K9, puis K8 avec le nouveau mot de passe.
   Attendu : « Le nouveau mot de passe doit être différent de l'ancien. »
 - [ ] **K9. Réussite.** Nouveau mot de passe valide, confirmé.
   Attendu : « Mot de passe modifié. » ; la session reste ouverte ; à la reconnexion, seul le nouveau mot de passe marche.
 
-## I. Base de données arrêtée
+## I. Base de données arrêtée (supprimé)
 
-- [ ] **I1.** `docker compose stop db`, puis essayer de se connecter.
-  Attendu : page « Le service ne répond pas » avec la commande à lancer.
-  En mode `npm run dev`, Next.js affiche **par-dessus** son panneau d'erreur de développement : le fermer (croix ou Échap) pour voir la page. En production (`npm run build && npm start`), seule la page s'affiche.
-  Relancer `docker compose start db`, cliquer « Réessayer ».
+Il n'y a plus de base de données à arrêter : les données sont dans un fichier JSON lu par l'application. La page « Le service ne répond pas » existe toujours pour une erreur imprévue du serveur.
 
 ## Messages non déclenchables depuis l'interface
 
