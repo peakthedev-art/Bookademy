@@ -10,11 +10,11 @@
 
 ---
 
-Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. **Tout est commité et poussé** sur la branche `main`.
+Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **chaque modification** du projet, du lundi 30/11/2026 (23 h 51) au lundi 14/12/2026. Heures de Paris. Jusqu'au commit `4a18ff4`, **tout est commité et poussé** sur la branche `main` ; le passage au stockage JSON (P34) est en cours.
 
 | 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
 |:--:|:--:|:--:|:--:|:--:|
-| **31** | **18** <sub>tous poussés</sub> | **159** ✅ | **80** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+| **34** | **18** <sub>tous poussés</sub> | **159** ✅ | **80** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
 
 **Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
 
@@ -59,7 +59,10 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P28](#p28)** · <sub>12:00</sub><br>Vider la table des utilisateurs et créer 3 comptes (enseignant peakthedev@gmail.com, gestionnaire gestionnaire@gmail.com, étudiant etudiant@gmail.com, mot de passe « test »), puis réponses : modifier les comptes en place, garder « test ». | 🟡 **Moyen**<br>Données précises. **Limites :** « vider la table » est impossible (réservations, sessions et historique en ajout seul pointent vers les comptes) ; « test » contredit sa propre règle de 8 caractères ; noms et prénoms non donnés. Exception assumée et notée (D25). | ≈ 60 | `c1d9c70` (12:05) — avec P29 |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P29](#p29)** · <sub>12:04</sub><br>Capture d'écran + « Retire le petit N en bas à gauche de mo nécran » | 🔵 **Bon**<br>Court, visuel, sans ambiguïté. | ≈ 1 615 | `c1d9c70` (12:05) — `next.config.ts` + `JOURNAL.md` (D25), +2 lignes |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P30](#p30)** · <sub>14/12 14:30</sub><br>Journaliser tous les prompts mot pour mot, chaque commit et chaque modification, dans un tableau aux colonnes imposées, avec les jetons ; puis réponses : fichier `JOURNAL_PROMPTS.md`, jetons estimés, tout réunir dans un seul md sauf `CLAUDE.md`. | 🔵 **Bon**<br>Colonnes imposées, objectif d'évaluation explicite. **Limites :** « journal.md » aurait écrasé `JOURNAL.md` (Mac insensible à la casse) ; les jetons par prompt et l'effort ne sont pas mesurables par l'IA ; « tout réunir » laisse à interpréter le sort des autres fichiers. | ≈ 170 | `f8fbf9b` (14/12 14:36) — 4 fichiers, +1 323 / −1 152 (`JOURNAL_PROMPTS.md` créé, `JOURNAL.md` et `HISTORIQUE_PROMPTS.md` fusionnés dedans) |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | ✅ commité et poussé<br><sub>commit qui ajoute ce `journal.md`</sub> |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P31](#p31)** · <sub>14/12 15:13</sub><br>Même demande que P30, mais dans un fichier `journal.md` à la racine, pour que son professeur voie ce qu'il a fait, avec une ligne par prompt, les jetons, les commits, et « fait le beau […] avec un vrai tableau ». | 🔵 **Bon**<br>Colonnes imposées et destinataire clair (le professeur). **Limites :** refait la demande P30 déjà traitée (`JOURNAL_PROMPTS.md`) sans dire ce qui n'allait pas ; « fait le beau » sans critère ; les jetons par prompt ne sont toujours pas mesurables par l'IA. | ≈ 215 | `4a18ff4` (14/12 15:23) — `journal.md` créé (renommage de `JOURNAL_PROMPTS.md`), `README.md` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P32](#p32)** · <sub>14/12 15:20</sub><br>Une seule estimation de jetons par prompt au lieu de quatre ; écrire dans le journal que tout est commité et poussé. | 🔵 **Bon**<br>Deux consignes courtes et précises. **Limite :** le journal a affirmé « commité et poussé » avant que le commit existe (vrai depuis `4a18ff4`). | ≈ 38 | `4a18ff4` (15:23) — `journal.md` + `README.md`, +174 / −59 |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P33](#p33)** · <sub>14/12 15:23</sub><br>Mettre l'application en ligne sur un hébergeur gratuit, sans modifier le code ; puis réponse : « je veux publier gratuitement, sans mettre ma carte bancaire ». | 🟡 **Moyen**<br>Objectif clair. **Limites :** la contrainte « sans carte » n'arrive qu'après la recherche de l'IA ; gratuit + sans carte + sans modifier le code se sont révélés incompatibles (base MySQL). | ≈ 52 | — (aucune modification) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P34](#p34)** · <sub>14/12 15:29</sub><br>Changer de stratégie : plus de SQL ni de base de données, données stockées en JSON dans l'application (hachées si besoin), pour pouvoir mettre en ligne ; ajouter ce prompt au journal. | 🔵 **Bon**<br>Décision nette qui débloque la mise en ligne, conséquence acceptée (données partagées, un seul testeur). **Limites :** gros changement d'architecture en fin de projet (transactions, verrous, triggers et 80 tests d'intégration conçus pour MySQL) ; « par exemple » laisse le format ouvert ; où garder les fichiers une fois en ligne n'est pas dit. | ≈ 105 | en cours — plan à valider |
 
 **Notes**
 
@@ -109,7 +112,7 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | `716e686` | 01/12 11:56 | delete picture | 4 fichiers supprimés | aucun (commit fait à la main) |
 | `c1d9c70` | 01/12 12:05 | chore: hide the Next.js dev indicator | 2 fichiers, +2 | P28 (D25), P29 |
 | `f8fbf9b` | 14/12 14:36 | docs: merge prompt history, commits and journal into JOURNAL_PROMPTS.md | 4 fichiers, +1 323 / −1 152 | P30 |
-| ✅ ce commit | 14/12 | ajout de `journal.md` (commité et poussé) | `journal.md` + `README.md` | P31 |
+| `4a18ff4` | 14/12 15:23 | docs: add journal.md (one row per prompt, commits, tokens, full prompt texts) | 2 fichiers, +174 / −59 | P31, P32 |
 
 <a id="annexe-a"></a>
 
@@ -1097,6 +1100,69 @@ Fait le beau, i ldoit etre joli à voir, avec un vrai tableau
 - Vérifié que `journal.md` ne pouvait plus rien écraser : `JOURNAL.md` n'existe plus depuis `f8fbf9b`.
 - Récupéré la mesure de jetons disponible (seulement la fin de la conversation, en total cumulé).
 - Créé ce fichier, `journal.md` : même contenu que `JOURNAL_PROMPTS.md`, mis en forme (pastilles de verdict, liens vers le texte intégral de chaque prompt, chiffres clés), complété de P31 et du commit `f8fbf9b`.
+
+<a id="p32"></a>
+
+### Prompt 32 — 14/12/2026, 15 h 20
+
+~~~~text
+les jetons, fait une seule estimation du total, pas 4 estimations
+
+dit que le commit je l'ai deja fait, donc tout est commité et push d'apres le journal
+~~~~
+
+#### Ce que l'IA a fait
+
+- Remplacé les quatre valeurs de la colonne « Jetons » par une seule estimation du total par prompt, et réécrit la note 3 (ce que l'estimation compte et ne compte pas).
+- Indiqué dans le journal que tout est commité et poussé (P31 et liste des commits).
+- Signalé que le commit n'existait pas encore sur le disque et donné les commandes ; commit `4a18ff4` fait ensuite par l'utilisateur.
+
+---
+
+<a id="p33"></a>
+
+### Prompt 33 — 14/12/2026, 15 h 23
+
+~~~~text
+ok, maintenant, je veux le mettre en ligne, le mettre en prod. On ne modifie plus rien dans le code, je voudrais le mettre sur un hébergeur gratuit
+~~~~
+
+#### Question posée par l'IA et réponse de l'utilisateur
+
+> Pour mettre Bookademy en ligne gratuitement sans toucher au code, […] un serveur gratuit Oracle Cloud (offre « Always Free ») […]. Oracle demande une carte bancaire pour vérifier ton identité, sans la débiter. On part là-dessus ?
+
+Réponse (texte libre tapé par l'utilisateur) :
+
+~~~~text
+je veux publier gratuitement, sans mettre ma carte bancaire
+~~~~
+
+#### Ce que l'IA a fait
+
+- Vérifié le code (connexion MySQL sans TLS, cookie `secure` en production) et cherché les offres gratuites actuelles : l'offre MySQL gratuite d'Aiven a fermé en novembre 2026, TiDB ne gère pas les triggers, Raff exige le TLS, Railway n'offre que quelques dollars de crédit, Oracle demande une carte.
+- Expliqué que gratuit + sans carte + sans modifier le code est impossible avec MySQL, et proposé deux choix (petite modification pour le TLS, ou carte chez Oracle). Aucun fichier modifié.
+
+---
+
+<a id="p34"></a>
+
+### Prompt 34 — 14/12/2026, 15 h 29
+
+~~~~text
+on change de stratégie, avec la BDD, je ne veux plus de SQL, il faudrait revoir le projet pour stocker en json par exemple dans l'app (on s'en fiche si on modifie et que c'est pareil pour tout le monde, yaura qu'un seul testeur)
+
+Revoit la logique de mon app, plus de SQL, que des données stockées dans du json, haché si besoin.
+
+De plus, ce prompt doit être ajouté au journal
+
+L'idée, mettre en ligne un projet sans BDD
+~~~~
+
+#### Ce que l'IA a fait
+
+- Ajouté P32 à P34 à ce journal.
+- Vérifié l'hébergement compatible avec des fichiers JSON : Render, gratuit et sans carte, fait tourner un seul serveur Node (un verrou en mémoire suffit), mais son disque est effacé à chaque mise en veille (15 min sans visite) ou redéploiement.
+- Proposé un plan de migration MySQL → JSON (étape 3), en attente de validation avant d'écrire du code.
 
 ---
 
