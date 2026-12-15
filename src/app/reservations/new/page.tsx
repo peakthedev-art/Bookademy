@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader/AppHeader";
 import { PageHeading } from "@/components/PageHeading/PageHeading";
 import { ReservationForm } from "@/components/ReservationForm/ReservationForm";
@@ -16,7 +17,15 @@ export default async function NewReservationPage() {
     <>
       <AppHeader user={user} />
       <main className={styles.main}>
-        <PageHeading title="Réserver un créneau" description="Toutes les dates et heures sont celles de Paris." />
+        <PageHeading
+          title="Réserver un créneau"
+          description="Toutes les dates et heures sont celles de Paris."
+          action={
+            <Link href="/reservations/recurring" className="btn btn-quiet">
+              Réservation récurrente
+            </Link>
+          }
+        />
         <div className={styles.layout}>
           <section className={styles.card}>
             <ReservationForm resources={resources} />

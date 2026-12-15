@@ -14,7 +14,7 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 
 | 💬 Prompts | 🧾 Commits | 🧪 Tests unitaires | 🔗 Tests d'intégration | ⏱️ Développement |
 |:--:|:--:|:--:|:--:|:--:|
-| **49** | **23** <sub>tous poussés</sub> | **164** ✅ | **91** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
+| **51** | **24** <sub>tous poussés</sub> | **177** ✅ | **105** ✅ | 01/12 12 h 05 → 14/12 15 h 22  |
 
 **Sommaire** · [Tableau des prompts](#tableau) · [Bilan](#bilan) · [Commits](#commits) · [Annexe A : prompts mot pour mot](#annexe-a) · [Annexe B : journal de bord](#annexe-b)
 
@@ -77,7 +77,9 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P46](#p46)** · <sub>14/12 16:23</sub><br>Capture seule de la confirmation Upstash (offre Free, région fra1) avant « Create ». | 🟡 **Moyen**<br>Vérifie avant de créer ; sans question. | ≈ 1 600 | ≈ 3 min | — |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P47](#p47)** · <sub>14/12 16:26</sub><br>Capture seule « Deployed to Production » : la page de connexion de Bookademy s'affiche sur Vercel. | 🔵 **Bon**<br>Preuve du résultat. **Limite :** le test de connexion en ligne n’est pas rapporté. | ≈ 1 600 | — | — |
 | Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P48](#p48)** · <sub>14/12 23:55</sub><br>Capture des « Livrables communs » du cours + « Je veux ca, en doc dans le projet », puis choix : brouillon du bilan à retoucher. | 🟡 **Moyen**<br>Donne enfin l’énoncé exact des livrables. **Limites :** arrive en fin de projet alors que le carnet de bord exigeait une colonne « temps » dès le début ; « je veux ça » ne précise pas la forme ; contredit la règle de P1 « c’est moi qui rédige le bilan » (tranché par la question de l’IA). | ≈ 1 608 | ≈ 6 min | `342721a` (15/12 00:01) — `docs: add the five course deliverables (deliverables index, tool choices, time column, draft report)` |
-| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P49](#p49)** · <sub>15/12 10:59</sub><br>Ajouter un export CSV des réservations : chaque personne connectée exporte les salles réservées ; le gestionnaire exporte toutes les réservations avec qui, quoi, dates et horaires. Mettre à jour les docs avec ce prompt. | 🔵 **Bon**<br>Besoin et droits par rôle clairement séparés, colonnes attendues pour le gestionnaire listées. **Limites :** « exporter les salles réservées » pour un étudiant est ambigu (les siennes, ou toutes sans les noms ?) : l'IA a choisi les siennes ; « salles » alors que le matériel se réserve aussi. | ≈ 64 | en cours | ✅ commit de l'export des réservations<br><sub>`feat: add CSV export of reservations (own for users, all with requester for the manager)`</sub> |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P49](#p49)** · <sub>15/12 10:59</sub><br>Ajouter un export CSV des réservations : chaque personne connectée exporte les salles réservées ; le gestionnaire exporte toutes les réservations avec qui, quoi, dates et horaires. Mettre à jour les docs avec ce prompt. | 🔵 **Bon**<br>Besoin et droits par rôle clairement séparés, colonnes attendues pour le gestionnaire listées. **Limites :** « exporter les salles réservées » pour un étudiant est ambigu (les siennes, ou toutes sans les noms ?) : l'IA a choisi les siennes ; « salles » alors que le matériel se réserve aussi. | ≈ 64 | ≈ 28 min | `3f14fe1` (15/12 11:27) — `feat: add CSV export of reservations (own for users, all with requester for the manager)` |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P50](#p50)** · <sub>15/12 11:27</sub><br>Capture de « Mes réservations » (enseignant) sans bouton d'export + « J'ai pas ». | 🟡 **Moyen**<br>Le problème est visible sur la capture. **Limites :** message de 2 mots ; ne dit pas s'il regarde le site en ligne ou en local, ni s'il a poussé (il venait de pousser : Vercel n'avait pas fini de redéployer). | ≈ 1 602 | ≈ 14 min | — (aucune modification) |
+| Enzo Bourgade | 🤖 Claude · Opus 5.5 ¹<br><sub>effort n. c. ²</sub> | **[P51](#p51)** · <sub>15/12 11:41</sub><br>Ajouter des réservations récurrentes : elles comptent dans les réservations de la personne, doivent être validées par le gestionnaire ; la personne choisit la récurrence, la salle, l'horaire. Puis réponses : une série = une réservation dans le quota ; tous les jours, chaque semaine, chaque mois ; conflit = toute la demande refusée ; annulation de la série ou d'un seul créneau. | 🔵 **Bon**<br>Règles métier essentielles données (validation obligatoire, compte dans le quota, choix laissés à la personne) et réponses rapides aux 4 questions de l'IA. **Limites :** « ça compte dans les réservations » était ambigu (une ou plusieurs places du quota ?) ; ni durée maximale, ni conflits, ni annulation, ni changement d'heure prévus dans le prompt. | ≈ 88 | en cours | ✅ commit des réservations récurrentes<br><sub>`feat: add recurring reservations (daily, weekly, monthly) approved by the manager as a whole series`</sub> |
 
 **Notes**
 
@@ -133,7 +135,8 @@ Ce journal retrace **chaque prompt** envoyé à l'IA, **chaque commit** et **cha
 | `21438d7` | 14/12 15:52 | feat: replace MySQL with a JSON file store and prepare free hosting on Render | code, tests, docs ; MySQL, Docker et migrations retirés | P35 |
 | `b7f81cd` | 14/12 16:05 | feat: store the JSON data in Upstash Redis to host on Vercel | stockage Upstash, 2 tests, docs | P37, P38 |
 | `342721a` | 15/12 00:01 | docs: add the five course deliverables (deliverables index, tool choices, time column, draft report) | `LIVRABLES.md`, `BILAN.md`, `CLAUDE.md`, `journal.md` | P48 |
-| ✅ commit de l'export des réservations | 15/12 | feat: add CSV export of reservations (own for users, all with requester for the manager) | export, 9 tests, boutons, docs | P49 |
+| `3f14fe1` | 15/12 11:27 | feat: add CSV export of reservations (own for users, all with requester for the manager) | export, 9 tests, boutons, docs | P49 |
+| ✅ commit des réservations récurrentes | 15/12 | feat: add recurring reservations (daily, weekly, monthly) approved by the manager as a whole series | séries, 27 tests, 2 pages, docs | P51 |
 
 <a id="annexe-a"></a>
 
@@ -1453,6 +1456,60 @@ De plus, mets à jour les docs en ajoutant ce prompt
 
 ---
 
+<a id="p50"></a>
+
+### Prompt 50 — 15/12/2026, 11 h 27
+
+Pièce jointe : **capture d'écran** (« Mes réservations » de Paul Durand, enseignant : bouton « Réserver un créneau » seul, quota 1 sur 5, un vidéoprojecteur validé le 2 janvier 2027 et une Salle B202 annulée le 19 décembre 2026).
+
+~~~~text
+J'ai pas
+~~~~
+
+#### Ce que l'IA a fait
+
+- Vérifié le dépôt : le bouton est dans le code, commité à 11 h 27 (`3f14fe1`) et poussé. Expliqué que la capture montrait une version d'avant (Vercel en cours de redéploiement, ou serveur local à relancer) et comment vérifier (onglet « Deployments », rechargement sans cache). Aucun fichier modifié.
+
+---
+
+<a id="p51"></a>
+
+### Prompt 51 — 15/12/2026, 11 h 41
+
+~~~~text
+Je veux en plus un système de réservations récurrentes.
+
+Ca compte dans les réservations de la personne connecté, mais pour avoir une réservation récurrente, la personne doit faire une demande qui doit etre validé par le gestionnaire. Dans ce cas là, la réservation est pris en compte. La personne choisi son type de reccurence, la salle, l'horaire etc
+~~~~
+
+#### Questions posées par l'IA et réponses de l'utilisateur
+
+> Quota : une série récurrente (ex. tous les lundis pendant 10 semaines) compte comment dans les réservations actives de la personne ? (quota : 2 pour un étudiant, 5 pour un enseignant)
+
+Réponse : **1 série = 1 réservation (Recommandé)**
+
+> Quels types de récurrence et quelle durée maximale ?
+
+Réponse : **Quotidien + hebdo + mensuel** (« Tous les jours, chaque semaine ou chaque mois (même numéro de jour), jusqu'à une date de fin, 16 créneaux au plus. »)
+
+> Si un des créneaux de la série chevauche une réservation existante (de la même salle, ou de la même personne) ?
+
+Réponse : **Refuser toute la demande (Recommandé)**
+
+> Annulation d'une série par la personne (avec la règle des 24 h appliquée à chaque créneau) ?
+
+Réponse : **Série ou un seul créneau (Recommandé)**
+
+#### Ce que l'IA a fait
+
+- Écrit d'abord les 13 tests unitaires de `src/domain/recurrence.ts` (vus en échec), puis le code : dates des créneaux (même heure de Paris, mois sans le jour sautés, 2 à 16 créneaux, fin le lendemain si l'heure de fin est avant le début) et quota « une série = une réservation ».
+- Ajouté la table `reservationSeries` au document JSON (les données déjà en ligne sans cette table restent lisibles), les services de demande, d'annulation et de décision par série, et bloqué la décision d'un créneau de série seul. 14 tests d'intégration.
+- Interface : page « Réservation récurrente », section « Mes réservations récurrentes » avec « Annuler la série », mention « récurrente » sur chaque créneau, quota calculé avec les séries ; côté gestionnaire, section « Demandes récurrentes » avec « Valider la série » / « Refuser la série ».
+- Vérifié : typecheck, 177 tests unitaires, 105 tests d'intégration, build ; parcours complet dans un navigateur sur le build de production.
+- Mis à jour README, `CLAUDE.md`, `SCENARIO_TEST.md` (section L), `LIVRABLES.md` et ce journal (D31, couverture). `BILAN.md` non modifié.
+
+---
+
 ### Résumé global (au 01/12, 11 h 56) de ce que l'IA a fait
 
 **Le produit.** Bookademy, application Next.js 16 (App Router, Server Actions) + TypeScript 7 strict + MySQL 9.7 (Docker) + mysql2 sans ORM + bcrypt + Vitest + CSS Modules, avec une seule dépendance ajoutée sur accord (nodemailer) :
@@ -1502,6 +1559,7 @@ De plus, mets à jour les docs en ajoutant ce prompt
 - Étape 3 (14/12) : plus de base de données. Données dans `data/store.json` (JSON, mots de passe et jetons hachés), MySQL et Docker retirés. `typecheck` OK, 159 tests unitaires et 85 tests d'intégration passent (80 adaptés + 5 nouveaux sur le stockage), `build` OK, parcours complet vérifié dans un navigateur sur le build de production.
 - Étape 3 bis (14/12) : stockage en ligne dans Upstash Redis pour Vercel. 159 tests unitaires et 87 tests d'intégration passent (2 nouveaux, avec un faux serveur Upstash) ; vérifié par l'IA avec un vrai Redis : deux serveurs Next.js en même temps partagent les mêmes données (connexion sur l'un, réservation sur l'autre, validation par le gestionnaire sur le premier), et le second enregistrement sur une version périmée est refusé.
 - Export CSV des réservations (15/12, P49) : 5 tests unitaires et 4 tests d'intégration (refus sans session, étudiant limité à ses réservations, gestionnaire avec le demandeur, protection contre les formules) ; 164 tests unitaires et 91 tests d'intégration passent, `build` OK ; vérifié dans un navigateur sur le build de production (deux fichiers téléchargés, réponse 401 sans session).
+- Réservations récurrentes (15/12, P51) : 13 tests unitaires et 14 tests d'intégration (dates des créneaux, changement d'heure, mois sans le jour, quota, conflits, demandes simultanées, décision et annulation de série) ; 177 tests unitaires et 105 tests d'intégration passent, `build` OK ; parcours vérifié dans un navigateur sur le build de production (demande, quota « 1 sur 5 », validation par le gestionnaire, annulation de la série).
 
 #### Ne fonctionne pas
 - (Jusqu'au 13/12) En mode `npm run dev`, quand MySQL était arrêté, Next.js affichait son panneau d'erreur de développement par-dessus la page « Le service ne répond pas ». Sans base de données depuis l'étape 3, ce cas n'existe plus.
@@ -1563,6 +1621,7 @@ Décisions de la grande étape 2 :
 | D28 | Hébergement sur **Vercel** (offre Hobby) ; le document JSON est rangé dans **Upstash Redis** (offre gratuite, sans carte) dès que ses variables existent, sinon dans le fichier local. Nouvelle dépendance `@upstash/redis` 1.41.1. Entre plusieurs serveurs, un enregistrement ne passe que si le numéro de version n'a pas changé depuis la lecture (script Lua), sinon l'opération est refaite | Vercel ne conserve pas les fichiers (`/tmp` propre à chaque instance, effacé). Upstash garde les données entre les déploiements, contrairement à Render. Choix de l'IA à la demande de l'utilisateur (P38 : « choisi la meilleure ») |
 | D29 | Livrables du cours réunis dans `LIVRABLES.md` ; colonne « Temps » ajoutée au carnet de bord ; justification du choix des outils ajoutée à `CLAUDE.md` ; `BILAN.md` rédigé en brouillon par l'IA, à relire et réécrire par l'utilisateur | Énoncé des livrables communs fourni en P48. Au départ (P1), le bilan devait être écrit par l'utilisateur seul ; il a choisi « brouillon à retoucher » (P48) |
 | D30 | Export CSV des réservations (`GET /reservations/export`) : étudiant et enseignant n'exportent **que leurs propres** réservations ; le gestionnaire exporte **toutes** les réservations, avec le demandeur, son e-mail et son rôle. Toutes les ressources (salles et matériel), tous les statuts, heures de Paris | Demande de P49. Interprétation de l'IA pour « exporter les salles réservées » côté étudiant : ses propres réservations, pour ne pas montrer celles des autres, qu'aucune page ne lui affiche. À changer si l'utilisateur voulait l'occupation de toutes les salles |
+| D31 | **Réservations récurrentes** : tous les jours, chaque semaine ou chaque mois (même numéro de jour, mois sans ce jour sautés), de 2 à 16 créneaux, même heure de Paris pour chaque créneau (fin avant le début = le lendemain). Chaque créneau est une réservation liée à la série. La demande part toujours en attente, quelle que soit la ressource ; le gestionnaire valide ou refuse toute la série (pas un créneau seul) ; validation impossible une fois le premier créneau commencé (comme R7). La série compte pour une réservation dans le quota tant qu'un créneau est actif. Un conflit sur un seul créneau refuse toute la demande, avec la date. Annulation de la série (créneaux à plus de 24 h) ou d'un seul créneau. Une ligne d'historique par créneau | Demande de P51 ; quota, récurrences, conflits et annulation choisis par l'utilisateur (questions de l'IA) ; nombre de créneaux, mois sans le jour, heure de fin, décision par série et règle R7 : choix de l'IA, indiqués dans les questions ou la réponse |
 | D20 | Le mail part vers l'adresse saisie, seulement si un compte existe pour elle ; l'expéditeur est le Gmail configuré | Choix de l'utilisateur |
 | D21 | Profil : nom, prénom et e-mail modifiables (e-mail unique) | Choix de l'utilisateur |
 | D22 | Nouveau mot de passe : 8 caractères minimum, 72 octets maximum (limite bcrypt), différent de l'ancien, avec confirmation | Choix de l'utilisateur (cas non prévu) |
@@ -1755,6 +1814,7 @@ U = test unitaire (`tests/unit/`), I = test d'intégration (`tests/integration/`
 | Historique — filtres | I `manager` (2 tests) | OK |
 | Bonus CSV — format, filtres, injection de formules, droits | U `csv` (6 tests) ; I `historyExport` (5 tests) | OK |
 | Export CSV des réservations (D30) — droits par rôle, colonnes, minuit, statuts, injection de formules | U `reservationsCsv` (5 tests) ; I `reservationsExport` (4 tests) | OK |
+| Réservations récurrentes (D31) — dates, changement d'heure, 2 à 16 créneaux, quota (une série = une), R1/C3/R6 sur chaque créneau, demandes simultanées, décision et annulation de série | U `recurrence` (13 tests) ; I `series` (14 tests) | OK |
 | 2.1 — jeton valable 5 min (4 min 59 accepté, 5 min pile refusé) | U `passwordReset` (4 tests) ; I `passwordReset` « used exactly 5 minutes after… is refused » | OK |
 | 2.1 — jeton utilisable une seule fois | U `passwordReset` « already used is refused » ; I `passwordReset` « a link can only be used once » | OK |
 | 2.1 — jeton aléatoire stocké haché | I `passwordReset` « a token stored hashed, valid 5 minutes » | OK |
@@ -1765,7 +1825,7 @@ U = test unitaire (`tests/unit/`), I = test d'intégration (`tests/integration/`
 | 2.2 / 2.3 — ancien mot de passe faux refusé | U `passwordReset` `checkPasswordChange` (2 tests) ; I `profile` « a wrong current password is refused » | OK |
 | D23 — sessions ouvertes conservées après réinitialisation ou changement | I `passwordReset` et I `profile` (1 test chacun) | OK |
 
-**Bilan du tableau (mis à jour le 15/12) : 62 lignes, 58 couvertes par au moins un test automatique, 4 « NON COUVERT » par un test automatique** (message « heure en double » à l'écran, ordre des verrous, cookie httpOnly, envoi réel du mail ; l'historique en ajout seul est couvert depuis l'étape 3). Les quatre ont été vérifiés à la main ou dans un navigateur, ce qui est indiqué dans la colonne « Test(s) ».
+**Bilan du tableau (mis à jour le 15/12) : 63 lignes, 59 couvertes par au moins un test automatique, 4 « NON COUVERT » par un test automatique** (message « heure en double » à l'écran, ordre des verrous, cookie httpOnly, envoi réel du mail ; l'historique en ajout seul est couvert depuis l'étape 3). Les quatre ont été vérifiés à la main ou dans un navigateur, ce qui est indiqué dans la colonne « Test(s) ».
 
 #### Matière brute pour BILAN.md (à rédiger par l'utilisateur)
 

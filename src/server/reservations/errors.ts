@@ -7,7 +7,9 @@ export type ServiceErrorCode =
   | "RESERVATION_NOT_FOUND"
   | "USER_NOT_FOUND"
   | "NOT_MANAGER"
-  | "RESOURCE_NAME_TAKEN";
+  | "RESOURCE_NAME_TAKEN"
+  | "SERIES_NOT_FOUND"
+  | "SERIES_DECIDED_TOGETHER";
 
 export type ServiceFailure = { ok: false; code: ServiceErrorCode; message: string };
 
@@ -18,6 +20,9 @@ const SERVICE_MESSAGES: Record<ServiceErrorCode, string> = {
   USER_NOT_FOUND: "Utilisateur introuvable.",
   NOT_MANAGER: "Seul un gestionnaire peut faire cette action.",
   RESOURCE_NAME_TAKEN: "Une ressource porte déjà ce nom.",
+  SERIES_NOT_FOUND: "Cette réservation récurrente n'existe pas.",
+  SERIES_DECIDED_TOGETHER:
+    "Ce créneau fait partie d'une réservation récurrente : validez ou refusez toute la série depuis « Demandes récurrentes ».",
 };
 
 export function serviceFailure(code: ServiceErrorCode): ServiceFailure {

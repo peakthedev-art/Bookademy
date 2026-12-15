@@ -30,9 +30,22 @@ export type ReservationRecord = {
   id: number;
   userId: number;
   resourceId: number;
+  seriesId?: number;
   startAt: Date;
   endAt: Date;
   status: ReservationStatus;
+  createdAt: Date;
+};
+
+export type ReservationSeriesRecord = {
+  id: number;
+  userId: number;
+  resourceId: number;
+  frequency: "daily" | "weekly" | "monthly";
+  firstDate: string;
+  untilDate: string;
+  startTime: string;
+  endTime: string;
   createdAt: Date;
 };
 
@@ -67,6 +80,7 @@ export type TableName =
   | "users"
   | "resources"
   | "reservations"
+  | "reservationSeries"
   | "reservationEvents"
   | "sessions"
   | "passwordResetTokens";
@@ -77,6 +91,7 @@ export type StoreData = {
   users: UserRecord[];
   resources: ResourceRecord[];
   reservations: ReservationRecord[];
+  reservationSeries: ReservationSeriesRecord[];
   reservationEvents: ReservationEventRecord[];
   sessions: SessionRecord[];
   passwordResetTokens: PasswordResetTokenRecord[];

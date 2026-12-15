@@ -2,6 +2,8 @@ import { checkCanReserve } from "@/domain/access";
 import { checkResourceAvailable, checkUserAvailable } from "@/domain/overlap";
 import type { BookedSlot } from "@/domain/overlap";
 import { checkQuota } from "@/domain/quota";
+import type { QuotaReservation } from "@/domain/quota";
+import { reservationsForQuota } from "@/domain/recurrence";
 import { getInitialStatus } from "@/domain/reservationStatus";
 import { checkDuration, checkStartInFuture } from "@/domain/timeRange";
 import type { ReservationStatus, RuleResult, TimeSlot } from "@/domain/types";
@@ -11,6 +13,8 @@ import { takeNextId, writeStore } from "@/server/store/store";
 import { serviceFailure } from "./errors";
 import type { ServiceFailure } from "./errors";
 import { recordReservationEvent } from "./history";
+
+type QuotaEntry = QuotaReservation & { seriesId: number | undefined };
 
 export type CreateReservationInput = {
   userId: number;
@@ -31,6 +35,14 @@ function firstFailure(results: RuleResult[]): ServiceFailure | null {
 
 function isBlocking(reservation: ReservationRecord): boolean {
   return reservation.status === "pending" || reservation.status === "approved";
+}
+
+export function toQuotaReservations(reservations: ReservationRecord[]): QuotaEntry[] {
+  return reservations.map((reservation) => ({
+    status: reservation.status,
+    end: reservation.endAt,
+    seriesId: reservation.seriesId,
+  }));
 }
 
 function toBookedSlots(reservations: ReservationRecord[]): BookedSlot[] {
@@ -71,7 +83,7 @@ export async function createReservation(input: CreateReservationInput, now: Date
 
     const ruleFailure = firstFailure([
       checkCanReserve(roleId, { isLab: resource.isLab, isActive: resource.isActive }),
-      checkQuota(roleId, toBookedSlots(userReservations), now),
+      checkQuota(roleId, reservationsForQuota(toQuotaReservations(userReservations), now), now),
       checkUserAvailable(input.slot, toBookedSlots(userReservations)),
       checkResourceAvailable(input.slot, toBookedSlots(resourceOverlaps)),
     ]);

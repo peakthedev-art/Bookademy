@@ -183,6 +183,20 @@ Connecté en **étudiant**, cliquer sur son nom dans l'en-tête (« mon profil �
 - [ ] **K9. Réussite.** Nouveau mot de passe valide, confirmé.
   Attendu : « Mot de passe modifié. » ; la session reste ouverte ; à la reconnexion, seul le nouveau mot de passe marche.
 
+## L. Réservations récurrentes
+
+- [ ] **L1. Demande.** En **enseignant**, « Réserver » → « Réservation récurrente » : Salle A101, chaque semaine, du lundi 01/02/2027 au 01/03/2027, 10:00–12:00, « Envoyer la demande récurrente ».
+  Attendu : « Demande récurrente envoyée : 5 créneaux, en attente de validation par un gestionnaire. Elle compte pour une seule réservation dans votre quota. » Dans « Mes réservations » : la série dans « Mes réservations récurrentes », 5 créneaux « En attente », et « 1 sur 5 » dans le quota.
+- [ ] **L2. Conflit.** Refaire la même demande.
+  Attendu : « Vous avez déjà une réservation sur ce créneau. (créneau du 01/02/2027 10:00) », rien n'est créé.
+- [ ] **L3. Trop de créneaux.** Tous les jours du 01/02/2027 au 28/02/2027.
+  Attendu : « Une réservation récurrente compte au plus 16 créneaux : rapprochez la date de fin. »
+- [ ] **L4. Salle de TP.** En **étudiant**, la liste ne propose pas les salles de TP.
+- [ ] **L5. Validation.** En **gestionnaire**, « Demandes » → « Demandes récurrentes » : la série de L1 avec « Valider la série ». La valider.
+  Attendu : la série disparaît des demandes ; chez l'enseignant, les 5 créneaux sont « Validée ».
+- [ ] **L6. Annulation.** En **enseignant**, « Annuler la série ».
+  Attendu : les créneaux passent en « Annulée » (sauf ceux qui commencent dans moins de 24 h) et le quota revient à « 0 sur 5 ».
+
 ## I. Base de données arrêtée (supprimé)
 
 Il n'y a plus de base de données à arrêter : les données sont dans un fichier JSON lu par l'application. La page « Le service ne répond pas » existe toujours pour une erreur imprévue du serveur.

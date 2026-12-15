@@ -46,6 +46,10 @@ export type RuleErrorCode =
   | "INVALID_PERSON_NAME"
   | "INVALID_EMAIL"
   | "EMAIL_TAKEN"
-  | "CURRENT_PASSWORD_INCORRECT";
+  | "CURRENT_PASSWORD_INCORRECT"
+  | "INVALID_FREQUENCY"
+  | "RECURRENCE_END_BEFORE_START"
+  | "RECURRENCE_TOO_MANY"
+  | "RECURRENCE_TOO_FEW";
 
 export type RuleResult = { ok: true } | { ok: false; code: RuleErrorCode; message: string };

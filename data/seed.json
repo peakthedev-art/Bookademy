@@ -3,6 +3,7 @@
     "users": 4,
     "resources": 7,
     "reservations": 1,
+    "reservationSeries": 1,
     "reservationEvents": 1,
     "sessions": 1,
     "passwordResetTokens": 1
@@ -104,6 +105,7 @@
     }
   ],
   "reservations": [],
+  "reservationSeries": [],
   "reservationEvents": [],
   "sessions": [],
   "passwordResetTokens": []

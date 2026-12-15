@@ -24,3 +24,9 @@ export const RESOURCE_TYPE_LABELS: Record<"room" | "equipment", string> = {
   room: "Salle",
   equipment: "Matériel",
 };
+
+export const FREQUENCY_LABELS: Record<"daily" | "weekly" | "monthly", string> = {
+  daily: "Tous les jours",
+  weekly: "Chaque semaine",
+  monthly: "Chaque mois",
+};

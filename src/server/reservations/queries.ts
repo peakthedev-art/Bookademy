@@ -1,5 +1,6 @@
 import { ROLE } from "@/domain/types";
 import type { ReservationStatus, RoleId } from "@/domain/types";
+import type { Frequency } from "@/domain/recurrence";
 import { readStore } from "@/server/store/store";
 
 export type MyReservation = {
@@ -11,6 +12,22 @@ export type MyReservation = {
   start: Date;
   end: Date;
   status: ReservationStatus;
+  seriesId: number | undefined;
+  seriesFrequency: Frequency | undefined;
+};
+
+export type MySeries = {
+  id: number;
+  resourceName: string;
+  frequency: Frequency;
+  startTime: string;
+  endTime: string;
+  firstStart: Date;
+  lastStart: Date;
+  slotCount: number;
+  pendingCount: number;
+  approvedCount: number;
+  nextStart: Date | null;
 };
 
 export type BookableResource = {
@@ -50,6 +67,8 @@ export async function listMyReservations(userId: number): Promise<MyReservation[
             start: reservation.startAt,
             end: reservation.endAt,
             status: reservation.status,
+            seriesId: reservation.seriesId,
+            seriesFrequency: data.reservationSeries.find((series) => series.id === reservation.seriesId)?.frequency,
           },
         ];
       }),
@@ -68,5 +87,42 @@ export async function listBookableResources(roleId: RoleId): Promise<BookableRes
         isLab: resource.isLab,
         requiresValidation: resource.requiresValidation,
       })),
+  );
+}
+
+export async function listMySeries(userId: number, now: Date): Promise<MySeries[]> {
+  return readStore((data) =>
+    data.reservationSeries
+      .filter((series) => series.userId === userId)
+      .flatMap((series) => {
+        const resource = data.resources.find((item) => item.id === series.resourceId);
+        const slots = data.reservations
+          .filter((reservation) => reservation.seriesId === series.id)
+          .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+        const first = slots[0];
+        const last = slots[slots.length - 1];
+        if (!resource || !first || !last) {
+          return [];
+        }
+        const next = slots.find(
+          (slot) => (slot.status === "pending" || slot.status === "approved") && slot.startAt > now,
+        );
+        return [
+          {
+            id: series.id,
+            resourceName: resource.name,
+            frequency: series.frequency,
+            startTime: series.startTime,
+            endTime: series.endTime,
+            firstStart: first.startAt,
+            lastStart: last.startAt,
+            slotCount: slots.length,
+            pendingCount: slots.filter((slot) => slot.status === "pending").length,
+            approvedCount: slots.filter((slot) => slot.status === "approved").length,
+            nextStart: next ? next.startAt : null,
+          },
+        ];
+      })
+      .sort((a, b) => b.firstStart.getTime() - a.firstStart.getTime()),
   );
 }

@@ -2,6 +2,7 @@ import type { ReservationAction } from "@/server/reservations/history";
 import type { ReservationStatus, RoleId } from "@/domain/types";
 import { toRoleId } from "@/server/auth/roles";
 import type { StoreData, UserRecord } from "@/server/store/records";
+import type { Frequency } from "@/domain/recurrence";
 import { readStore } from "@/server/store/store";
 
 export type PendingRequest = {
@@ -12,6 +13,21 @@ export type PendingRequest = {
   requesterRoleId: RoleId;
   start: Date;
   end: Date;
+  createdAt: Date;
+};
+
+export type PendingSeries = {
+  seriesId: number;
+  resourceName: string;
+  isLab: boolean;
+  requesterName: string;
+  requesterRoleId: RoleId;
+  frequency: Frequency;
+  startTime: string;
+  endTime: string;
+  pendingCount: number;
+  firstStart: Date;
+  lastStart: Date;
   createdAt: Date;
 };
 
@@ -56,7 +72,7 @@ function findUser(data: Readonly<StoreData>, userId: number): UserRecord | undef
 export async function listPendingRequests(): Promise<PendingRequest[]> {
   return readStore((data) =>
     data.reservations
-      .filter((reservation) => reservation.status === "pending")
+      .filter((reservation) => reservation.status === "pending" && reservation.seriesId === undefined)
       .sort((a, b) => a.startAt.getTime() - b.startAt.getTime())
       .flatMap((reservation) => {
         const resource = data.resources.find((item) => item.id === reservation.resourceId);
@@ -128,5 +144,40 @@ export async function listUserOptions(): Promise<UserOption[]> {
     [...data.users]
       .sort((a, b) => a.surname.localeCompare(b.surname, "fr") || a.name.localeCompare(b.name, "fr"))
       .map((user) => ({ id: user.id, label: `${user.surname} ${user.name} (${user.email})` })),
+  );
+}
+
+export async function listPendingSeries(): Promise<PendingSeries[]> {
+  return readStore((data) =>
+    data.reservationSeries
+      .flatMap((series) => {
+        const pending = data.reservations
+          .filter((reservation) => reservation.seriesId === series.id && reservation.status === "pending")
+          .sort((a, b) => a.startAt.getTime() - b.startAt.getTime());
+        const resource = data.resources.find((item) => item.id === series.resourceId);
+        const requester = findUser(data, series.userId);
+        const first = pending[0];
+        const last = pending[pending.length - 1];
+        if (!resource || !requester || !first || !last) {
+          return [];
+        }
+        return [
+          {
+            seriesId: series.id,
+            resourceName: resource.name,
+            isLab: resource.isLab,
+            requesterName: fullName(requester),
+            requesterRoleId: toRoleId(requester.role),
+            frequency: series.frequency,
+            startTime: series.startTime,
+            endTime: series.endTime,
+            pendingCount: pending.length,
+            firstStart: first.startAt,
+            lastStart: last.startAt,
+            createdAt: series.createdAt,
+          },
+        ];
+      })
+      .sort((a, b) => a.firstStart.getTime() - b.firstStart.getTime()),
   );
 }

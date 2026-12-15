@@ -7,6 +7,7 @@ import type { ResourceInput } from "@/domain/resources";
 import { ROLE } from "@/domain/types";
 import { requireRole } from "@/server/auth/currentUser";
 import { decideReservation } from "@/server/manager/decideReservation";
+import { decideSeries } from "@/server/manager/decideSeries";
 import { createResource, removeResource, updateResource } from "@/server/manager/resources";
 import { readCheckbox, readPositiveInteger, readText } from "./formData";
 
@@ -48,6 +49,25 @@ export async function decideRequest(_previousState: ManagerFormState, formData: 
   }
 
   const result = await decideReservation(reservationId, manager.id, decision, new Date());
+  if (!result.ok) {
+    return failure(result.message);
+  }
+  revalidatePath("/manager/requests");
+  return EMPTY_STATE;
+}
+
+export async function decideSeriesRequest(
+  _previousState: ManagerFormState,
+  formData: FormData,
+): Promise<ManagerFormState> {
+  const manager = await requireRole(ROLE.MANAGER);
+  const seriesId = readPositiveInteger(formData, "seriesId");
+  const decision = readDecision(formData);
+  if (seriesId === null || decision === null) {
+    return failure("Demande invalide.");
+  }
+
+  const result = await decideSeries(seriesId, manager.id, decision, new Date());
   if (!result.ok) {
     return failure(result.message);
   }

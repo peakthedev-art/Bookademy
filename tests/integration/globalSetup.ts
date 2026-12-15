@@ -5,7 +5,15 @@ import { serializeStoreData } from "@/server/store/store";
 import { TEST_DATA_FILE } from "./testEnv";
 
 const EMPTY_STORE: StoreData = {
-  nextIds: { users: 1, resources: 1, reservations: 1, reservationEvents: 1, sessions: 1, passwordResetTokens: 1 },
+  nextIds: {
+    users: 1,
+    resources: 1,
+    reservations: 1,
+    reservationSeries: 1,
+    reservationEvents: 1,
+    sessions: 1,
+    passwordResetTokens: 1,
+  },
   roles: [
     { id: 1, name: "Étudiant" },
     { id: 2, name: "Enseignant" },
@@ -14,6 +22,7 @@ const EMPTY_STORE: StoreData = {
   users: [],
   resources: [],
   reservations: [],
+  reservationSeries: [],
   reservationEvents: [],
   sessions: [],
   passwordResetTokens: [],

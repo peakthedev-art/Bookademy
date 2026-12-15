@@ -36,6 +36,10 @@ export const RULE_MESSAGES: Record<RuleErrorCode, string> = {
   INVALID_EMAIL: "L'adresse e-mail n'est pas valide.",
   EMAIL_TAKEN: "Cette adresse e-mail est déjà utilisée par un autre compte.",
   CURRENT_PASSWORD_INCORRECT: "Le mot de passe actuel est incorrect.",
+  INVALID_FREQUENCY: "Choisissez une récurrence : tous les jours, chaque semaine ou chaque mois.",
+  RECURRENCE_END_BEFORE_START: "La date de fin de la récurrence doit être après la date du premier créneau.",
+  RECURRENCE_TOO_MANY: "Une réservation récurrente compte au plus 16 créneaux : rapprochez la date de fin.",
+  RECURRENCE_TOO_FEW: "Une réservation récurrente compte au moins 2 créneaux : éloignez la date de fin.",
 };
 
 export function accept(): RuleResult {

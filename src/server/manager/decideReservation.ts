@@ -34,6 +34,9 @@ export async function decideReservation(
     if (!reservation) {
       return serviceFailure("RESERVATION_NOT_FOUND");
     }
+    if (reservation.seriesId !== undefined) {
+      return serviceFailure("SERIES_DECIDED_TOGETHER");
+    }
 
     const rule = checkCanDecide({ status: reservation.status, start: reservation.startAt }, decision, now);
     if (!rule.ok) {

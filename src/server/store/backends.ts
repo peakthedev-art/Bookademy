@@ -38,8 +38,12 @@ function reviveDates(key: string, value: unknown): unknown {
   return DATE_KEYS.has(key) && typeof value === "string" ? new Date(value) : value;
 }
 
+// Data saved before the recurring reservations existed has no series table: it starts empty.
 export function parseStoreData(text: string): StoreData {
-  return JSON.parse(text, reviveDates) as StoreData;
+  const data = JSON.parse(text, reviveDates) as StoreData;
+  data.reservationSeries ??= [];
+  data.nextIds.reservationSeries ??= 1;
+  return data;
 }
 
 export function serializeStoreData(data: StoreData): string {
