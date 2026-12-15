@@ -122,6 +122,7 @@ Server Actions prévues : login, logout, createReservation, cancelReservation, a
 
 ## Export CSV (étape 1.8)
 - Seule Route Handler du projet : `src/app/manager/history/export/route.ts` (D17). Logique dans `src/server/manager/historyExport.ts`, filtres partagés dans `historyFilters.ts`, CSV pur dans `src/domain/csv.ts` (séparateur `;`, BOM, anti-injection de formules).
+- Export des réservations (P49, D30) : `src/app/reservations/export/route.ts` → `src/server/reservations/reservationsExport.ts` (rôle relu à chaque requête : étudiant et enseignant = leurs réservations, gestionnaire = toutes avec le demandeur) ; lignes CSV en fonction pure dans `src/domain/reservationsCsv.ts`.
 
 ## Mot de passe (grande étape 2)
 - Dépendance ajoutée avec accord : `nodemailer` (D19), relais SMTP Brevo (D24 : toutes adresses, expéditeur validé dans Brevo). Variables `.env` : `APP_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (jamais commitées, jamais demandées dans le chat).

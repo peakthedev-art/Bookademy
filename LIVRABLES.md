@@ -14,14 +14,14 @@ Ce fichier reprend les cinq livrables communs demandés et indique où trouver c
 
 ## Dépôt Git
 
-- **Commits fréquents :** un commit par sous-étape validée (étapes 0 à 3), soit 22 commits du 01/12/2026 au 14/12/2026. L'étape 3 (passage de MySQL au JSON) est le seul gros commit, fait à la demande (P35 du journal).
+- **Commits fréquents :** un commit par sous-étape validée (étapes 0 à 3), soit 23 commits du 01/12/2026 au 15/12/2026. L'étape 3 (passage de MySQL au JSON) est le seul gros commit, fait à la demande (P35 du journal).
 - **Messages clairs :** format Conventional Commits (`feat:`, `test:`, `docs:`, `chore:`), sauf `716e686` (« delete picture »). Les règles métier ont deux commits : `test:` (tests en échec) puis `feat:` (code).
 - **Contributions :** projet réalisé seul, donc un seul auteur dans l'historique. Les commits sont faits par moi ; le code et la documentation ont été écrits avec Claude, prompt par prompt. Pour chaque commit, la colonne « Commit » du carnet de bord indique le ou les prompts d'origine.
 - **Liste commentée de tous les commits :** [`journal.md`](journal.md), section « Tous les commits ».
 
 ## Carnet de bord IA
 
-Dans ce projet, un **ticket** est un **prompt** envoyé à l'IA : une ligne par prompt, de P1 à P48, et une ligne pour le seul commit fait sans IA. Les colonnes du tableau :
+Dans ce projet, un **ticket** est un **prompt** envoyé à l'IA : une ligne par prompt, de P1 à P49, et une ligne pour le seul commit fait sans IA. Les colonnes du tableau :
 
 | Colonne demandée | Colonne du carnet |
 |:--|:--|
@@ -31,11 +31,11 @@ Dans ce projet, un **ticket** est un **prompt** envoyé à l'IA : une ligne par 
 | Temps | « Temps » (durée jusqu'au prompt suivant ou au commit, voir note 4) |
 | Commit | « Commit » (hash et heure, ou « — » si le prompt n'a rien modifié) |
 
-Le carnet ajoute une estimation des jetons (note 3), les décisions D1 à D29, les erreurs de l'IA et le tableau de couverture des tests.
+Le carnet ajoute une estimation des jetons (note 3), les décisions D1 à D30, les erreurs de l'IA et le tableau de couverture des tests.
 
 ## Application
 
 - **Installer et lancer en local :** README, section « Lancer le projet après un clone » (Node 26, `npm install`, `npm run dev`). Aucune base de données à installer.
-- **Tester :** `npm test` (159 tests unitaires) et `npm run test:integration` (87 tests d'intégration) ; scénario de test manuel pas à pas dans [`SCENARIO_TEST.md`](SCENARIO_TEST.md).
+- **Tester :** `npm test` (164 tests unitaires) et `npm run test:integration` (91 tests d'intégration) ; scénario de test manuel pas à pas dans [`SCENARIO_TEST.md`](SCENARIO_TEST.md).
 - **Comptes de test :** `etudiant@gmail.com`, `peakthedev@gmail.com` (enseignant), `gestionnaire@gmail.com`, mot de passe `test`.
 - **Version en ligne :** déployée sur Vercel, données dans Upstash Redis (README, section « Mise en ligne »).

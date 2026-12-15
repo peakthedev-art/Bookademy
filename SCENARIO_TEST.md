@@ -133,6 +133,10 @@ Menu « Ressources ».
   Attendu : un fichier `historique-bookademy-AAAA-MM-JJ.csv` qui s'ouvre dans Excel/Numbers avec les accents corrects, une ligne d'en-tête et les mêmes lignes qu'à l'écran.
 - [ ] **H4. Export sans les droits.** Connecté en **étudiant**, taper `http://localhost:3000/manager/history/export`.
   Attendu : « Seul un gestionnaire peut exporter l'historique. » Déconnecté : « Connectez-vous pour exporter l'historique. »
+- [ ] **H5. Export de ses réservations.** Connecté en **étudiant**, page « Mes réservations », cliquer « Exporter mes réservations (CSV) ».
+  Attendu : un fichier `mes-reservations-bookademy-AAAA-MM-JJ.csv` avec seulement les réservations de l'étudiant (ressource, dates et heures de Paris, durée, statut), sans colonne « Demandeur ».
+- [ ] **H6. Export de toutes les réservations.** Connecté en **gestionnaire**, page « Demandes », cliquer « Exporter toutes les réservations (CSV) ».
+  Attendu : un fichier `reservations-bookademy-AAAA-MM-JJ.csv` avec les réservations de tout le monde et, pour chacune, le demandeur, son e-mail et son rôle. Déconnecté, `http://localhost:3000/reservations/export` affiche « Connectez-vous pour exporter les réservations. »
 
 ## J. Mot de passe oublié (grande étape 2)
 

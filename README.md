@@ -149,4 +149,6 @@ Scénario de test manuel (chaque message d'erreur) : `SCENARIO_TEST.md`.
 
 Export CSV (gestionnaire) : bouton « Exporter en CSV » sur la page Historique, ou `GET /manager/history/export` avec les mêmes paramètres que la page (`resourceId`, `userId`, `action`, `from`, `to`). Séparateur `;`, UTF-8 avec BOM (ouverture directe dans Excel en français).
 
+Export CSV des réservations (toute personne connectée) : bouton « Exporter mes réservations (CSV) » sur « Mes réservations » (étudiant, enseignant : leurs propres réservations), « Exporter toutes les réservations (CSV) » sur « Demandes » (gestionnaire : toutes les réservations, avec le demandeur, son e-mail et son rôle). Adresse directe : `GET /reservations/export`. Colonnes : n°, [demandeur, e-mail, rôle], ressource, type, salle de TP, date et heure de début, date et heure de fin, durée, statut, date de la demande. Heures de Paris.
+
 Documentation complémentaire : `LIVRABLES.md` (les cinq livrables du cours et où les trouver), `CLAUDE.md` (contexte complet pour un agent, choix des outils), `BILAN.md` (bilan critique) et `journal.md` (journal complet : une ligne par prompt, prompts mot pour mot, commits, décisions, erreurs corrigées, vérification finale).

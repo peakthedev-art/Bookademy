@@ -52,9 +52,14 @@ export default async function ReservationsPage() {
           title="Mes réservations"
           description="Heures de Paris. Une réservation peut être annulée jusqu'à 24 h avant son début."
           action={
-            <Link href="/reservations/new" className="btn btn-primary">
-              Réserver un créneau
-            </Link>
+            <div className={styles.actions}>
+              <a href="/reservations/export" className="btn btn-quiet" download>
+                Exporter mes réservations (CSV)
+              </a>
+              <Link href="/reservations/new" className="btn btn-primary">
+                Réserver un créneau
+              </Link>
+            </div>
           }
         />
 

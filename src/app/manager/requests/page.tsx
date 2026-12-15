@@ -21,6 +21,11 @@ export default async function ManagerRequestsPage() {
         <PageHeading
           title="Demandes en attente"
           description="Les plus proches en premier. Une demande dont le début est passé ne peut plus qu'être refusée."
+          action={
+            <a href="/reservations/export" className="btn btn-quiet" download>
+              Exporter toutes les réservations (CSV)
+            </a>
+          }
         />
         {requests.length === 0 ? (
           <p className={styles.empty}>Aucune demande en attente.</p>
